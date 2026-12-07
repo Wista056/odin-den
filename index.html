@@ -163,6 +163,30 @@
   .peer { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 14px; font-weight: 700; }
   .peer:last-child { border: 0; } .peer.gone { opacity: .55; }
   .err { background: rgba(240,80,90,.45); }
+  .tr.mid { position: relative; } .tr.mid i { position: absolute; top: 0; bottom: 0; }
+  .tr.mid::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: rgba(255,255,255,.45); }
+  .bars > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .mini-ch { opacity: .75; font-size: 13px; white-space: nowrap; }
+  .goal { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding: 8px 12px; border-radius: 14px; background: rgba(255,255,255,.08); font-size: 13.5px; font-weight: 800; }
+  .goal.ok { background: rgba(35,184,102,.28); }
+  .mission { margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(135deg, rgba(255,210,100,.28), rgba(255,140,90,.22)); border: 1px solid rgba(255,210,120,.35); }
+  .mission small { display: block; font-weight: 900; opacity: .85; } .mission b { font-size: 16px; }
+  .tm.hot { background: #f0505a; animation: beat .5s ease-in-out infinite alternate; }
+  @keyframes beat { to { transform: scale(1.12); } }
+  .tmbar { height: 5px; border-radius: 5px; background: rgba(255,255,255,.12); margin-top: 10px; overflow: hidden; }
+  .tmbar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #f0505a, #ffd36b); }
+  .hurry { box-shadow: 0 0 0 2px rgba(255,180,80,.5), 0 12px 40px rgba(5,10,30,.3); }
+  .late { margin-top: 12px; padding: 8px 12px; border-radius: 12px; background: rgba(240,80,90,.35); font-weight: 900; font-size: 14px; }
+  .bigstars { text-align: center; font-size: 50px; letter-spacing: 6px; line-height: 1.1; margin-bottom: 6px; }
+  .bigstars span { color: rgba(255,255,255,.18); display: inline-block; }
+  .bigstars span.on { color: #ffd36b; text-shadow: 0 0 18px rgba(255,200,80,.8); animation: pop .6s ease both; }
+  .stars { color: #ffd36b; font-weight: 900; letter-spacing: 1px; }
+  .stars.small { font-size: 12px; margin-top: 2px; }
+  .pill.fire { background: linear-gradient(135deg, #ff9a3c, #ff5e62); }
+  .daycard { display: flex; gap: 14px; align-items: center; cursor: pointer; background: linear-gradient(135deg, rgba(255,140,60,.45), rgba(255,80,120,.35)); border-color: rgba(255,190,120,.4); }
+  .daycard .ava { width: 70px; height: 70px; font-size: 34px; margin: 0; flex: none; }
+  .daycard small { display: block; font-weight: 900; font-size: 12.5px; opacity: .9; } .daycard b { display: block; font-size: 18px; margin: 2px 0; }
+  .daycard .stars { font-size: 15px; } .daycard:active { transform: scale(.98); }
   .bars .lb em { font-style: normal; font-size: 12px; margin-right: 6px; padding: 1px 6px; border-radius: 8px; animation: pop .5s ease both; }
   .bars .lb em.up { background: #23b866; } .bars .lb em.down { background: #f0505a; }
   .stage { position: relative; margin: 14px 6px 6px; height: 54px; }
@@ -292,6 +316,33 @@ function twist(r) {
   r.tw = i;
 }
 const score = s => s.f + s.p + s.h + (s.m + s.r) / 2;
+
+// ---------- цель дня: у каждого прохождения своя задача ----------
+const MISSIONS = [
+  { id: "h", k: "h", v: 1, t: ["Береги себя: к вечеру ❤️ здоровье в плюсе", "Oʻzingizni asrang: kechgacha ❤️ salomatlik plyusda"] },
+  { id: "p", k: "p", v: 4, t: ["Добрый день: 🤝 люди +4", "Ezgu kun: 🤝 odamlar +4"] },
+  { id: "f", k: "f", v: 3, t: ["Семья прежде всего: 👨‍👩‍👧 семья +3", "Oila birinchi: 👨‍👩‍👧 oila +3"] },
+  { id: "r", k: "r", v: 2, t: ["Имя дороже денег: ⭐ репутация +2", "Nom puldan qimmat: ⭐ obroʻ +2"] },
+  { id: "m", k: "m", v: 1, t: ["Заработать: 💰 деньги в плюсе", "Pul topish: 💰 pul plyusda"] },
+  { id: "n", k: null, v: -1, t: ["Без потерь: ни одна шкала ниже −1", "Yoʻqotishsiz: birorta shkala −1 dan pastga tushmasin"] },
+];
+const mDone = (m, st) => m.k ? st[m.k] >= m.v : STATS.every(k => st[k] >= m.v);
+function pickMission(h) {
+  // только цели, которые этому герою по силам: проверка на 300 случайных днях (хотя бы 10% удач)
+  const runs = [];
+  for (let i = 0; i < 300; i++) { const r = newRun(h); while (r.pos < r.seq.length) applyOpt(r, rnd(node(r).opts.length)); runs.push(r.st); }
+  const ok = MISSIONS.filter(m => runs.filter(st => mDone(m, st)).length >= 30);
+  const list = ok.length ? ok : MISSIONS;
+  return list[rnd(list.length)];
+}
+const tashDay = (shift) => new Date(Date.now() + 5 * 3600 * 1000 - (shift || 0) * 86400000).toISOString().slice(0, 10);
+function dayHero() {
+  const v = visible().filter(h => h.g !== "ny"), d = tashDay();
+  return v[[...d].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 3) % v.length];
+}
+const best = id => (ends["★"] || {})[id] || 0;
+const starRow = (n, of) => "★".repeat(n) + "☆".repeat((of || 3) - n);
+function streak() { const s = ends["~"]; return s && (s.d === tashDay() || s.d === tashDay(1)) ? s.n : 0; }
 const ending = r => r.br + (score(r.st) >= r.h.thr[r.br] ? "+" : "-");
 function secret(r) {
   const s = r.st;
@@ -345,15 +396,16 @@ function confetti(list) {
 
 // ---------- экраны ----------
 function menu() {
-  tab = "day"; tabsBar(); ctrl("");
+  stopTimer(); tab = "day"; tabsBar(); ctrl("");
   setSky(new Date().getHours()); backBtn(null);
   const vis = visible(), got = vis.reduce((a, h) => a + (ends[h.id] || []).filter(k => ENDS.includes(k)).length, 0);
   const total = vis.length * 4, sec = (ends["*"] || []).length;
   let html = `<div class="hero-head in"><div class="big" style="font-size:64px">🕰</div>
       <h1>${T("Один день", "Bir kun")}</h1>
       <div class="sub">${T("Проживите день чужой жизни — 6 решений", "Birovning bir kunini yashang — 6 ta qaror")}</div>
-      <div class="facts" style="justify-content:center"><span class="pill">🏷 ${got} / ${total}</span><span class="pill">🔓 ${sec} / ${Object.keys(D.secrets).length}</span></div></div>
-    <button class="go in" style="animation-delay:.08s" onclick="randomHero()">🎲 ${T("Случайный герой", "Tasodifiy qahramon")}</button>`;
+      <div class="facts" style="justify-content:center"><span class="pill">⭐ ${vis.reduce((a, h) => a + best(h.id), 0)} / ${vis.length * 3}</span><span class="pill">🏷 ${got} / ${total}</span><span class="pill">🔓 ${sec} / ${Object.keys(D.secrets).length}</span></div></div>
+    ${dayCard()}
+    <button class="go soft in" style="animation-delay:.08s" onclick="randomHero()">🎲 ${T("Случайный герой", "Tasodifiy qahramon")}</button>`;
   let n = 0;
   for (const [g, ru, uz] of D.groups) {
     const hs = vis.filter(h => h.g === g);
@@ -362,32 +414,86 @@ function menu() {
       const e = ends[h.id] || [];
       return `<div class="tile in" style="animation-delay:${.12 + (n++) * .025}s" onclick="start('${h.id}')">
         <div class="ava" style="${avaBg(h.id)}">${face(h)}<div class="dots">${ENDS.map(k => `<i class="${e.includes(k) ? "on" : ""}"></i>`).join("")}</div></div>
-        <div class="n">${esc(h.name[L])}</div></div>`;
+        <div class="n">${esc(h.name[L])}</div>${best(h.id) ? `<div class="stars small">${starRow(best(h.id))}</div>` : ""}</div>`;
     }).join("") + `</div>`;
   }
   show(html);
+}
+function dayCard() {
+  const h = dayHero(); if (!h) return "";
+  const done = (ends["~"] || {}).d === tashDay(), n = streak();
+  return `<div class="glass daycard in" style="animation-delay:.05s" onclick="start('${h.id}')">
+    <div class="ava" style="${avaBg(h.id)}">${face(h)}</div>
+    <div style="flex:1"><small>🔥 ${T("Герой дня", "Kun qahramoni")}${n ? ` · ${T("серия", "ketma-ket")} ${n}` : ""}</small><b>${esc(h.name[L])}</b>
+      <span class="sub">${done ? "✅ " + T("Сегодня пройден — завтра будет новый", "Bugun oʻtildi — ertaga yangisi") : n ? T("Пройдите сегодня, чтобы не прервать серию", "Seriyani uzmaslik uchun bugun oʻting") : T("Каждый день — новый герой. Проходите подряд — растёт серия", "Har kuni — yangi qahramon. Ketma-ket oʻting — seriya oʻsadi")}</span></div>
+    <span class="stars">${starRow(best(h.id))}</span></div>`;
 }
 function randomHero() { const v = visible(); start(v[rnd(v.length)].id); }
 
 function start(id) {
   const h = D.heroes.find(x => x.id === id);
   tab = "day"; tabsBar(); ctrl("");
-  run = newRun(h); haptic("medium");
+  stopTimer();
+  run = newRun(h); run.mis = pickMission(h); haptic("medium");
   setSky(6); backBtn(menu);
-  show(`<div style="height:4vh"></div>${bigFace(h)}
+  const b = best(h.id), dh = dayHero() && dayHero().id === h.id;
+  show(`<div style="height:3vh"></div>${bigFace(h)}
     <h1 class="intro-name in" style="animation-delay:.15s">${esc(h.name[L])}</h1>
+    ${dh || b ? `<p class="center in" style="animation-delay:.2s">${dh ? `<span class="pill fire">🔥 ${T("Герой дня", "Kun qahramoni")}</span> ` : ""}${b ? `<span class="pill">${T("Лучший результат", "Eng yaxshi natija")} <span class="stars">${starRow(b)}</span></span>` : ""}</p>` : ""}
     <div class="glass in" style="animation-delay:.3s"><p class="story" style="margin-top:0">${esc(h.intro[L])}</p>
+      <div class="mission"><small>🎯 ${T("Цель дня", "Kun maqsadi")}</small><b>${esc(run.mis.t[L])}</b></div>
+      <p class="sub" style="margin-top:10px">⚡ ${T("На неожиданные события — 15 секунд. Не успеете — жизнь решит за вас.", "Kutilmagan voqealarga — 15 soniya. Ulgurmasangiz — hayot siz uchun hal qiladi.")}</p>
       <button class="go" onclick="scene()">☀️ ${T("Начать день", "Kunni boshlash")}</button></div>`);
 }
 
-function header(flash) {
-  const steps = run.seq.map((_, i) => `<i class="${i < run.pos ? "done" : i === run.pos ? "now" : ""}"></i>`).join("");
-  return `<div class="glass in" style="padding:14px 16px"><div class="bar-top"><div class="ava" style="${avaBg(run.h.id)}">${face(run.h)}</div>
-    <div><div style="font-weight:900;font-size:17px">${esc(run.h.name[L])}</div><div class="steps">${steps}</div></div></div>${meters(run.st, flash)}</div>`;
+// иконка шага дня: время сцены (🌅 ☀️ 🕑 🌙) или ⚡ для неожиданного
+const stepIcon = (r, i) => { const [k, j] = r.seq[i]; return k === "s" ? r.h.scenes[j].t[0].split(" ")[0] : "⚡"; };
+function dayStrip() {
+  const n = run.seq.length, at = i => 4 + i * (92 / (n - 1)), cur = Math.min(run.pos, n - 1);
+  const pos = run.pos >= n ? 100 : at(cur);
+  return `<div class="stage"><div class="trk"><i style="width:${pos}%"></i><b style="left:${pos}%"></b></div>
+    <div class="st5">${run.seq.map((_, i) => `<span class="${i === cur && run.pos < n ? "on" : ""}" style="left:${at(i)}%;${i < run.pos ? "opacity:.9" : ""}">${stepIcon(run, i)}</span>`).join("")}</div>
+</div>`;
 }
-function sceneHead(nd, kind) {
+// полоски шкал дня: от середины влево — минус, вправо — плюс
+function dayBars(eff) {
+  return `<div class="bars">` + STATS.map(k => {
+    const v = run.st[k], c = Math.max(-6, Math.min(6, v)), w = Math.abs(c) / 6 * 50, d = eff && eff[k];
+    const col = v > 0 ? COL[k] : "#ff6b6b";
+    return `<div><div class="lb">${ICON[k]} ${NAME[k][L]}<b>${d ? `<em class="${d > 0 ? "up" : "down"}">${d > 0 ? "+" : "−"}${Math.abs(d)}</em>` : ""}${v > 0 ? "+" + v : v < 0 ? "−" + -v : "0"}</b></div>
+      <div class="tr mid"><i style="left:${v < 0 ? 50 - w : 50}%;width:${w}%;background:${col}"></i></div></div>`;
+  }).join("") + `</div>`;
+}
+function header(flash, eff) {
+  return `<div class="hero-head mini in"><div class="ava" style="${avaBg(run.h.id)}">${face(run.h)}</div>
+      <div><h1 style="font-size:22px">${esc(run.h.name[L])}</h1><div class="age">${T("Шаг", "Qadam")} ${Math.min(run.pos + (eff ? 0 : 1), run.seq.length)} / ${run.seq.length}</div></div></div>
+    ${dayStrip()}
+    <div class="glass in" style="animation-delay:.05s">${dayBars(eff)}${goalPill()}</div>`;
+}
+function goalPill() {
+  const m = run.mis, ok = mDone(m, run.st);
+  const prog = m.k ? `${ICON[m.k]} ${run.st[m.k]} / ${m.v}` : (ok ? T("пока без потерь", "hozircha yoʻqotishsiz") : T("есть потеря", "yoʻqotish bor"));
+  return `<div class="goal ${ok ? "ok" : ""}"><span>🎯 ${esc(m.t[L].split(":")[0])}</span><b>${prog} ${ok ? "✅" : ""}</b></div>`;
+}
+function sceneHead(nd, kind, timer) {
   const when = kind === "s" ? nd.t[L] : "⚡ " + T("Неожиданно", "Kutilmaganda");
-  return `<span class="time">${esc(when)}</span><p class="story">${esc(nd.text[L])}</p>`;
+  return `<span class="time">${esc(when)}</span>${timer ? ` <span class="time tm" id="tm">⏱ ${TIMER}</span><div class="tmbar"><i id="tmb"></i></div>` : ""}<p class="story">${esc(nd.text[L])}</p>`;
+}
+// на неожиданные события — 15 секунд, как в жизни: не успели — решили за вас
+const TIMER = 15;
+let timerId = null;
+function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+function startTimer(n) {
+  stopTimer();
+  const t0 = Date.now();
+  requestAnimationFrame(() => { const b = document.getElementById("tmb"); if (b) { b.style.transition = `width ${TIMER}s linear`; b.style.width = "0%"; } });
+  timerId = setInterval(() => {
+    const left = Math.max(0, TIMER - Math.floor((Date.now() - t0) / 1000)), el = document.getElementById("tm");
+    if (!el) return stopTimer();
+    el.textContent = "⏱ " + left; el.classList.toggle("hot", left <= 5);
+    if (left <= 5 && left > 0) haptic("light");
+    if (left === 0) { stopTimer(); choose(rnd(n), true); }
+  }, 250);
 }
 
 function scene() {
@@ -399,35 +505,60 @@ function scene() {
     const t = D.twists[run.tw];
     tw = `<div class="glass twist in" style="animation-delay:.1s"><h2>🌀 ${T("Поворот дня", "Kun burilishi")}</h2><p>${esc(t.text[L])}</p><div class="chips">${chips(t.eff, .4)}</div></div>`;
   }
-  show(header() + tw + `<div class="glass in" style="animation-delay:${tw ? .35 : .1}s">${sceneHead(nd, kind)}` +
-    nd.opts.map((o, i) => `<button class="opt in" style="animation-delay:${(tw ? .5 : .25) + i * .09}s" onclick="choose(${i})"><span class="k">${i + 1}</span><span>${esc(o.lab[L])}</span></button>`).join("") + `</div>`);
+  ctrl("");
+  show(header() + tw + `<div class="glass ask in ${kind === "c" ? "hurry" : ""}" style="animation-delay:${tw ? .35 : .1}s">${sceneHead(nd, kind, kind === "c")}` +
+    nd.opts.map((o, i) => `<button class="opt in" style="animation-delay:${(tw ? .5 : .25) + i * .09}s" onclick="choose(${i})"><span class="k">${i + 1}</span><span>${esc(o.lab[L])}</span></button>`).join("") + `</div>` + dayHist());
+  if (kind === "c") startTimer(nd.opts.length); else stopTimer();
 }
 
-function choose(i) {
+function choose(i, late) {
+  stopTimer();
   const nd = node(run), kind = run.seq[run.pos][0];
-  const o = applyOpt(run, i); haptic("light");
-  const flash = {}; for (const k in o.eff) if (o.eff[k]) flash[k] = 1;
+  const step = run.pos, o = applyOpt(run, i); haptic(late ? "heavy" : "light");
+  (run.hist = run.hist || []).unshift({ ic: stepIcon(run, step), lab: o.lab[L], eff: o.eff, late });
   const last = run.pos >= run.seq.length;
-  show(header(flash) + `<div class="glass in">${sceneHead(nd, kind)}
-    <div class="chosen"><span>✔️</span><span>${esc(o.lab[L])}</span></div>
-    <div class="quote in" style="animation-delay:.15s">${esc(o.res[L])}</div><div class="chips">${chips(o.eff, .35)}</div>
-    <button class="go in" style="animation-delay:.45s" onclick="${last ? "finish()" : "scene()"}">${last ? "🌙 " + T("Чем закончился день?", "Kun qanday tugadi?") : T("Дальше", "Davom etish") + " →"}</button></div>`);
+  show(header(null, o.eff) + `<div class="glass in">${sceneHead(nd, kind)}
+    ${late ? `<div class="late">⏱ ${T("Время вышло — жизнь решила за вас", "Vaqt tugadi — hayot siz uchun hal qildi")}</div>` : ""}
+    <div class="chosen"><span>${late ? "🎲" : "✔️"}</span><span>${esc(o.lab[L])}</span></div>
+    <div class="quote in" style="animation-delay:.15s">${esc(o.res[L])}</div><div class="chips">${chips(o.eff, .35)}</div></div>` + dayHist(1));
+  ctrl(`<button class="main" onclick="${last ? "finish()" : "scene()"}">${last ? "🌙 " + T("Чем закончился день?", "Kun qanday tugadi?") : "▶ " + T("Дальше", "Davom etish")}</button>`);
 }
 
+// «Что было сегодня» — прошлые выборы дня, как история в «Жизни»
+function dayHist(skip) {
+  const h = (run.hist || []).slice(skip || 0);
+  if (!h.length) return "";
+  return `<div class="glass in" style="animation-delay:.2s"><h2>📖 ${T("Что было сегодня", "Bugun nima boʻldi")}</h2>` +
+    h.map(e => `<div class="ev"><b>${e.ic}</b><span>${e.late ? "🎲 " : ""}${esc(e.lab)} <span class="mini-ch">${Object.entries(e.eff).filter(([, v]) => v).map(([k, v]) => `${ICON[k]}${v > 0 ? "▲" : "▼"}`).join(" ")}</span></span></div>`).join("") + `</div>`;
+}
 function finish() {
+  ctrl("");
   const key = ending(run), en = run.h.end[key], sk = secret(run), good = key.endsWith("+");
   const mine = ends[run.h.id] || [], isNew = !mine.includes(key);
   if (isNew) ends[run.h.id] = mine.concat(key);
   let secNew = false;
   if (sk) { const s = ends["*"] || []; secNew = !s.includes(sk); if (secNew) ends["*"] = s.concat(sk); }
+  // звёзды: день прожит + цель дня + хороший финал
+  const mOk = mDone(run.mis, run.st), stars = 1 + (mOk ? 1 : 0) + (good ? 1 : 0);
+  const was = best(run.h.id), rec = stars > was;
+  ends["★"] = Object.assign(ends["★"] || {}, { [run.h.id]: Math.max(was, stars) });
+  const dh = dayHero() && dayHero().id === run.h.id;
+  if (dh) { const st = ends["~"] || {}; if (st.d !== tashDay()) ends["~"] = { d: tashDay(), n: st.d === tashDay(1) ? (st.n || 0) + 1 : 1 }; }
   saveEnds(); haptic("heavy");
   setSky(22);
+  const starCard = `<div class="glass in" style="animation-delay:.25s"><div class="bigstars">${[0, 1, 2].map(i => `<span class="${i < stars ? "on" : ""}" style="animation-delay:${.5 + i * .25}s">★</span>`).join("")}</div>
+    <div class="row"><span>✔️ ${T("День прожит", "Kun yashaldi")}</span><b class="stars">★</b></div>
+    <div class="row"><span>${mOk ? "✔️" : "✖️"} 🎯 ${esc(run.mis.t[L])}</span><b class="stars">${mOk ? "★" : "☆"}</b></div>
+    <div class="row"><span>${good ? "✔️" : "✖️"} ${T("Хороший финал", "Yaxshi yakun")}</span><b class="stars">${good ? "★" : "☆"}</b></div>
+    ${rec && was ? `<p class="center"><span class="pill fire">🏆 ${T("Новый рекорд!", "Yangi rekord!")}</span></p>` : ""}
+    ${dh ? `<p class="center"><span class="pill fire">🔥 ${T("Герой дня пройден", "Kun qahramoni oʻtildi")} · ${T("серия", "ketma-ket")} ${streak()} ${T("дн.", "kun")}</span></p>` : ""}</div>`;
   const got = (ends[run.h.id] || []).length;
   const sec = sk ? `<div class="glass secret in" style="animation-delay:1.1s"><h2>🔓 ${T("Секретная концовка", "Maxfiy yakun")}${secNew ? " · " + T("впервые!", "birinchi marta!") : ""}</h2>
     <p style="font-size:19px;font-weight:900">${esc(D.secrets[sk].title[L])}</p><p>${esc(D.secrets[sk].text[L])}</p></div>` : "";
   show(`<div style="height:2vh"></div>${bigFace(run.h)}
     <div class="center in" style="animation-delay:.15s"><span class="pill">${good ? "✨ " + T("Хороший финал", "Yaxshi yakun") : "🌧 " + T("Непростой финал", "Ogʻir yakun")}</span>
       <h1 style="margin-top:10px">«${esc(en.title[L])}»</h1></div>
+    ${starCard}
     <div class="glass in" style="animation-delay:.35s"><div class="tl">
       <div class="st"><h2>🌙 ${T("Вечер этого дня", "Shu kunning oqshomi")}</h2><p>${esc(en.day[L])}</p></div>
       <div class="st"><h2>⏩ ${T("Через 5 лет", "5 yildan keyin")}</h2><p>${esc(en.y5[L])}</p></div>
@@ -440,7 +571,7 @@ function finish() {
     <button class="go in" style="animation-delay:1s" onclick="start('${run.h.id}')">🔁 ${T("Прожить этот день иначе", "Bu kunni boshqacha yashash")}</button>
     <button class="go soft in" style="animation-delay:1.1s" onclick="menu()">🕰 ${T("Другой герой", "Boshqa qahramon")}</button>`);
   backBtn(menu);
-  if (good || sk) confetti(sk ? ["🌟", "✨", "🎉", "💫"] : ["✨", "⭐", "💫"]);
+  if (good || sk || stars === 3) confetti(sk ? ["🌟", "✨", "🎉", "💫"] : ["✨", "⭐", "💫"]);
   const el = document.getElementById("ppl"), N = en.n, t0 = performance.now() + 900;
   const tick = now => { const k = Math.max(0, Math.min(1, (now - t0) / 1300)); el.textContent = Math.round(N * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
@@ -458,7 +589,7 @@ function tabsBar() {
   document.getElementById("tabs").innerHTML = items.map(([k, e, t]) => `<button class="${tab === k ? "on" : ""}" onclick="go('${k}')"><i>${e}</i>${t}</button>`).join("");
 }
 function ctrl(html) { document.getElementById("ctrl").innerHTML = html; }
-function go(k) { haptic("light"); if (k !== "life" && playing) { clearTimeout(playing); playing = null; } tab = k; tabsBar(); if (k === "day") menu(); else if (k === "life") lifeOpen(); else pastOpen(); }
+function go(k) { haptic("light"); stopTimer(); if (k !== "life" && playing) { clearTimeout(playing); playing = null; } tab = k; tabsBar(); if (k === "day") menu(); else if (k === "life") lifeOpen(); else pastOpen(); }
 
 async function api(action, data) {
   const r = await fetch(API + "/api/" + action, { method: "POST", headers: { "Content-Type": "application/json" },
