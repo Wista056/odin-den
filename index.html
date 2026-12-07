@@ -39,7 +39,7 @@
   #hills path { transition: fill 1.6s ease; }
 
   /* ---------- раскладка ---------- */
-  #app { max-width: 520px; margin: 0 auto; padding: 16px 16px calc(36vh); min-height: 100vh; }
+  #app { max-width: 520px; margin: 0 auto; padding: 16px 16px 170px; min-height: 100vh; }
   .glass { background: var(--glass); border: 1px solid var(--glass-b); border-radius: 26px;
     backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%);
     box-shadow: 0 10px 40px rgba(10,15,40,.25); padding: 18px; margin: 14px 0; }
@@ -123,6 +123,32 @@
   .center { text-align: center; }
   .confetti { position: fixed; top: -40px; font-size: 22px; pointer-events: none; animation: fall linear forwards; z-index: 5; }
   @keyframes fall { to { transform: translateY(110vh) rotate(540deg); opacity: .2; } }
+  /* ---------- вкладки ---------- */
+  #tabs { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 10; display: flex; gap: 4px;
+    padding: 5px; border-radius: 26px; background: rgba(16,22,48,.55); border: 1px solid rgba(255,255,255,.2);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  #tabs button { border: 0; background: transparent; color: rgba(255,255,255,.75); font-weight: 800; font-size: 13px; padding: 9px 14px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+  #tabs button.on { background: rgba(255,255,255,.95); color: var(--ink); }
+  /* ---------- жизнь ---------- */
+  .who { display: flex; align-items: center; gap: 14px; }
+  .who .ava { width: 74px; height: 74px; font-size: 38px; margin: 0; }
+  .flagb { position: absolute; right: -4px; bottom: -4px; font-size: 24px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
+  .age { font-size: 30px; font-weight: 900; line-height: 1; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .ctrl { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 9; display: flex; gap: 8px; width: min(488px, calc(100% - 32px)); }
+  .ctrl button { flex: 1; border: 0; border-radius: 18px; padding: 14px 6px; font-weight: 900; font-size: 15px; cursor: pointer; color: #fff;
+    background: rgba(16,22,48,.55); border: 1px solid rgba(255,255,255,.25); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+  .ctrl button.main { flex: 1.5; color: #2a1a00; background: linear-gradient(135deg, #ffe08a, #ffb347); border: 0; box-shadow: 0 8px 24px rgba(255,170,60,.4); }
+  .ctrl button:active { transform: scale(.96); }
+  .ev { position: relative; display: flex; gap: 12px; padding: 9px 0 9px; border-bottom: 1px solid rgba(255,255,255,.1); font-weight: 700; line-height: 1.4; font-size: 15px; }
+  .ev:last-child { border: 0; }
+  .ev b { flex: none; min-width: 30px; height: 26px; border-radius: 13px; display: grid; place-items: center; font-size: 12.5px; background: rgba(255,255,255,.18); }
+  .ev.good b { background: #23b866; } .ev.bad b { background: #f0505a; } .ev.money b { background: #e0a32a; }
+  .ev.fresh { animation: rise .5s ease both; }
+  .ask { background: linear-gradient(135deg, rgba(255,190,80,.5), rgba(255,120,90,.4)); }
+  .peer { display: flex; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.1); font-size: 14px; font-weight: 700; }
+  .peer:last-child { border: 0; } .peer.gone { opacity: .6; }
+  .err { background: rgba(240,80,90,.35); }
 </style>
 </head>
 <body>
@@ -138,12 +164,14 @@
   </svg>
 </div>
 <div id="app"></div>
+<div id="ctrl" class="ctrl"></div>
+<nav id="tabs"></nav>
 <script>
 "use strict";
 const tg = window.Telegram && window.Telegram.WebApp;
 const Q = new URLSearchParams(location.search);
 const lc = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || "";
-const L = Q.get("l") === "uz" ? 1 : Q.get("l") === "ru" ? 0 : (lc === "uz" ? 1 : 0);
+let L = Q.get("l") === "uz" ? 1 : Q.get("l") === "ru" ? 0 : (lc === "uz" ? 1 : 0);
 const T = (ru, uz) => (L ? uz : ru);
 const app = document.getElementById("app");
 const STATS = ["m", "f", "p", "h", "r"];
@@ -280,6 +308,7 @@ function confetti(list) {
 
 // ---------- экраны ----------
 function menu() {
+  tab = "day"; tabsBar(); ctrl("");
   setSky(new Date().getHours()); backBtn(null);
   const vis = visible(), got = vis.reduce((a, h) => a + (ends[h.id] || []).filter(k => ENDS.includes(k)).length, 0);
   const total = vis.length * 4, sec = (ends["*"] || []).length;
@@ -308,6 +337,7 @@ function randomHero() { const v = visible(); start(v[rnd(v.length)].id); }
 
 function start(id) {
   const h = D.heroes.find(x => x.id === id);
+  tab = "day"; tabsBar(); ctrl("");
   run = newRun(h); haptic("medium");
   setSky(6); backBtn(menu);
   show(`<div style="height:4vh"></div>${bigFace(h)}
@@ -382,10 +412,110 @@ function finish() {
   requestAnimationFrame(tick);
 }
 
+// =====================================================================
+// ---------- основная игра «Одна жизнь» (через API бота) ----------
+// Сервер бота (web.py) доступен через туннель; адрес передаёт бот в ?api=...
+const API = (Q.get("api") || "").replace(/\/$/, "");
+let tab = Q.get("tab") || (API ? "life" : "day");
+let life = null, busy = false, seen = 0, past = null;
+
+function tabsBar() {
+  const items = [["life", "🧬 " + T("Жизнь", "Hayot")], ["day", "🕰 " + T("Один день", "Bir kun")], ["past", "📜 " + T("Прошлые", "Oʻtganlar")]];
+  document.getElementById("tabs").innerHTML = items.map(([k, t]) => `<button class="${tab === k ? "on" : ""}" onclick="go('${k}')">${t}</button>`).join("");
+}
+function ctrl(html) { document.getElementById("ctrl").innerHTML = html; }
+function go(k) { haptic("light"); tab = k; tabsBar(); if (k === "day") menu(); else if (k === "life") lifeOpen(); else pastOpen(); }
+
+async function api(action, data) {
+  const r = await fetch(API + "/api/" + action, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(Object.assign({ initData: tg ? tg.initData : "" }, data || {})) });
+  if (r.status === 401) throw new Error(T("Откройте игру из Telegram — через кнопку в боте.", "Oʻyinni Telegramdan — botdagi tugma orqali oching."));
+  if (!r.ok) throw new Error(T("Сервер не отвечает. Попробуйте ещё раз.", "Server javob bermayapti. Yana urinib koʻring."));
+  const d = await r.json();
+  if (d.lang) { const nl = d.lang === "uz" ? 1 : 0; if (nl !== L) { L = nl; document.documentElement.lang = L ? "uz" : "ru"; tabsBar(); } }
+  return d;
+}
+async function lifeCall(action, data) {
+  if (busy) return; busy = true;
+  try { const d = await api(action, data); if ("life" in d) life = d.life; if (tab === "life") lifeView(); }
+  catch (e) { if (tab === "life") show(`<div class="glass err in"><p>${esc(e.message)}</p></div>`); ctrl(""); }
+  finally { busy = false; }
+}
+function lifeOpen() {
+  backBtn(null);
+  if (!API) { setSky(9); ctrl(""); return show(`<div class="glass in"><h2>🧬 ${T("Одна жизнь", "Bir hayot")}</h2><p>${T("Основная игра открывается из бота: нажмите кнопку «Играть» в Telegram.", "Asosiy oʻyin botdan ochiladi: Telegramdagi «Oʻynash» tugmasini bosing.")}</p>
+    <button class="go" onclick="go('day')">🕰 ${T("Пока сыграть в «Один день»", "Hozircha «Bir kun»ni oʻynash")}</button></div>`); }
+  if (life) return lifeView();
+  show(`<div class="glass in"><p>⏳ ${T("Загружаю вашу жизнь…", "Hayotingiz yuklanmoqda…")}</p></div>`);
+  lifeCall("state");
+}
+const ageWord = n => L ? `${n} yosh` : `${n} ${(n % 100 >= 11 && n % 100 <= 14) ? "лет" : n % 10 === 1 ? "год" : (n % 10 >= 2 && n % 10 <= 4) ? "года" : "лет"}`;
+const money = x => (x < 0 ? "−" : "") + "$" + Math.round(Math.abs(x)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+// вся жизнь — как один день: детство — утро, зрелость — день, старость — закат, после смерти — ночь
+const lifeHour = (age, alive) => !alive ? 23 : age < 18 ? 6 + age / 18 * 5 : age < 60 ? 11 + (age - 18) / 42 * 7 : 18 + Math.min(age - 60, 30) / 30 * 2.9;
+
+function lifeView() {
+  tabsBar();
+  if (!life) {
+    setSky(6); ctrl("");
+    return show(`<div style="height:3vh"></div><div class="big">👶</div>
+      <h1 class="center in" style="animation-delay:.1s">${T("Одна жизнь", "Bir hayot")}</h1>
+      <div class="glass in" style="animation-delay:.2s"><p class="story" style="margin-top:0">${T("Вы родитесь в случайной стране мира — с той вероятностью, с какой на самом деле рождаются дети. Дальше — вся жизнь, год за годом.",
+        "Siz dunyoning tasodifiy mamlakatida tugʻilasiz — haqiqatda bolalar qanday ehtimol bilan tugʻilsa, xuddi shunday. Keyin — butun hayot, yilma-yil.")}</p>
+        <button class="go" onclick="seen=0;lifeCall('born',{mode:'births'})">👶 ${T("Родиться", "Tugʻilish")}</button>
+        <button class="go soft" onclick="seen=0;lifeCall('born',{mode:'pop'})">🌍 ${T("Родиться по населению стран", "Aholi soni boʻyicha tugʻilish")}</button></div>`);
+  }
+  const s = life.status, alive = s.alive, p = alive ? life.pending : null;
+  setSky(lifeHour(s.age, alive));
+  const ring = (ico, nm, v) => { const col = v >= 60 ? "#3ddc84" : v >= 35 ? "#ffd36b" : "#ff6b6b";
+    return `<div class="m"><div class="c" style="--v:${v};--col:${col}"><span>${ico}</span></div><small>${nm} ${v}</small></div>`; };
+  const facts = [s.edu, s.job, s.income ? money(s.income) + T("/год", "/yil") : "", s.net ? "💵 " + money(s.net) : "",
+    s.partner ? "💍 " + s.partner : "", s.children.length ? "👶 " + s.children.length : ""].filter(Boolean);
+  let html = `<div class="glass in"><div class="who"><div class="ava" style="${avaBg(s.name)}">${s.icon || "🙂"}<span class="flagb">${s.flag}</span></div>
+      <div><div style="font-weight:900;font-size:20px">${esc(s.name)}</div><div class="age">${ageWord(s.age)}</div>
+      <div class="sub">${esc([s.city, s.country].filter(Boolean).join(" · "))}</div></div></div>
+      <div class="meters">${ring("❤️", T("Здоровье", "Salomatlik"), s.health)}${ring("🙂", T("Счастье", "Baxt"), s.happy)}${ring("📚", T("Знания", "Bilim"), s.know)}${ring("🤝", T("Люди", "Odamlar"), s.rel)}</div>
+      <div class="facts">${facts.map(f => `<span class="pill">${esc(f)}</span>`).join("")}</div></div>`;
+  if (p) html += `<div class="glass ask in" style="animation-delay:.1s"><h2>❓ ${T("Решение", "Qaror")}</h2><p class="story" style="margin-top:4px">${esc(p.text)}</p>` +
+    p.opts.map((o, i) => `<button class="opt in" style="animation-delay:${.2 + i * .07}s" onclick="lifeCall('choose',{index:${i}})"><span class="k">${i + 1}</span><span>${esc(o[1])}</span></button>`).join("") + `</div>`;
+  if (!alive) {
+    html += `<div class="glass secret in"><h2>🕯 ${T("Итог жизни", "Hayot yakuni")}</h2>${life.summary.map(t => `<p style="margin:5px 0">${esc(t)}</p>`).join("")}
+      <button class="go" onclick="life=null;seen=0;lifeView()">👶 ${T("Новая жизнь", "Yangi hayot")}</button></div>`;
+    if (life.companions && life.companions.length) html += `<div class="glass in"><h2>👥 ${T("Родились в ту же секунду", "Shu soniyada tugʻilganlar")}</h2>` +
+      life.companions.map(o => `<div class="peer ${o.alive ? "" : "gone"}"><span style="font-size:22px">${o.flag}</span><div>${o.icon || ""} <b>${esc(o.name)}</b> · ${esc(o.country)}<br><span class="sub">${esc(o.text)}</span></div></div>`).join("") + `</div>`;
+  }
+  const total = life.log_total, from = total - life.log.length, fresh = seen ? total - seen : 0;
+  html += `<div class="glass in" style="animation-delay:.15s"><h2>📖 ${T("Ваша история", "Sizning tarixingiz")}</h2>` +
+    life.log.slice().reverse().slice(0, 40).map((e, i) => `<div class="ev ${e.k} ${i < fresh ? "fresh" : ""}" style="animation-delay:${i * .05}s"><b>${e.a}</b><span>${esc(e.t)}</span></div>`).join("") + `</div>`;
+  seen = total;
+  show(html);
+  ctrl(alive && !p ? `<button onclick="lifeCall('step',{years:1})">+1 ${T("год", "yil")}</button><button onclick="lifeCall('step',{years:5})">+5 ${T("лет", "yil")}</button>
+    <button class="main" onclick="lifeCall('step',{years:200})">⏩ ${T("До решения", "Qarorgacha")}</button>` : "");
+  if (p) haptic("medium");
+  if (!alive) { try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("warning"); } catch (e) {} }
+}
+
+async function pastOpen() {
+  backBtn(null); ctrl(""); setSky(20);
+  const vis = visible(), got = vis.reduce((a, h) => a + (ends[h.id] || []).filter(k => ENDS.includes(k)).length, 0);
+  let html = `<h1 class="in">📜 ${T("Прошлые жизни", "Oʻtgan hayotlar")}</h1>
+    <div class="glass in"><h2>🕰 ${T("Один день", "Bir kun")}</h2><p>${T("Концовок открыто", "Ochilgan yakunlar")}: <b>${got}</b> / ${vis.length * 4} · 🔓 ${(ends["*"] || []).length} / ${Object.keys(D.secrets).length}</p></div>`;
+  if (!API) return show(html);
+  show(html + `<div class="glass in"><p>⏳ ${T("Загружаю…", "Yuklanmoqda…")}</p></div>`);
+  try {
+    const d = await api("past");
+    if (tab !== "past") return;
+    html += d.past.length ? d.past.map((l, i) => `<div class="glass in" style="animation-delay:${i * .04}s"><p style="font-weight:900;font-size:17px;margin:0">${esc(l.summary[0])}</p>
+      <p class="sub" style="margin:4px 0 0">${esc(l.summary[1] || "")}</p><p class="sub" style="margin:2px 0 0">${esc(l.summary[2] || "")}</p></div>`).join("")
+      : `<div class="glass in"><p>${T("Пока ни одной прожитой жизни.", "Hali birorta ham hayot yashalmagan.")}</p></div>`;
+    show(html);
+  } catch (e) { show(html + `<div class="glass err in"><p>${esc(e.message)}</p></div>`); }
+}
+
 // ---------- запуск ----------
 if (tg) { tg.ready(); tg.expand(); }
 document.documentElement.lang = L ? "uz" : "ru";
-Promise.all([fetch("data.json").then(r => r.json()), loadEnds()]).then(([d, e]) => { D = d; ends = e; menu(); })
+Promise.all([fetch("data.json").then(r => r.json()), loadEnds()]).then(([d, e]) => { D = d; ends = e; tabsBar(); go(tab); })
   .catch(() => { app.innerHTML = `<div class="glass"><p>${T("Не удалось загрузить игру. Попробуйте ещё раз.", "Oʻyinni yuklab boʻlmadi. Yana urinib koʻring.")}</p></div>`; });
 </script>
 </body>
