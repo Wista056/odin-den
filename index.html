@@ -167,6 +167,15 @@
   .tr.mid::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: rgba(255,255,255,.45); }
   .bars > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .mini-ch { opacity: .75; font-size: 13px; white-space: nowrap; }
+  .field { position: relative; height: 270px; border-radius: 18px; background: rgba(0,0,0,.22); margin-top: 12px; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .field .cnt { position: absolute; right: 12px; top: 8px; font-weight: 900; font-size: 16px; z-index: 2; }
+  .tgt { position: absolute; width: 60px; height: 60px; font-size: 32px; border: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #ffe7a8); box-shadow: 0 6px 18px rgba(0,0,0,.35), 0 0 0 3px rgba(255,255,255,.35); cursor: pointer; animation: pop .25s ease both; line-height: 1; padding: 0; display: grid; place-items: center; }
+  .tgt.bad { background: radial-gradient(circle at 35% 30%, #c9cfe6, #7b84a8); }
+  .tgt.hit { animation: none; transform: scale(1.6); opacity: 0; transition: all .25s; }
+  .tgt.miss { animation: none; filter: drop-shadow(0 0 10px #f0505a); transform: scale(1.4); opacity: 0; transition: all .25s; }
+  .aim { position: relative; height: 46px; border-radius: 23px; background: rgba(255,255,255,.12); margin: 16px 0 10px; overflow: hidden; }
+  .aim .zone { position: absolute; top: 0; bottom: 0; background: rgba(61,220,132,.65); border-radius: 8px; }
+  .aim b { position: absolute; top: 3px; bottom: 3px; width: 8px; margin-left: -4px; background: #fff; border-radius: 4px; box-shadow: 0 0 12px #fff; }
   .goal { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding: 8px 12px; border-radius: 14px; background: rgba(255,255,255,.08); font-size: 13.5px; font-weight: 800; }
   .goal.ok { background: rgba(35,184,102,.28); }
   .mission { margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(135deg, rgba(255,210,100,.28), rgba(255,140,90,.22)); border: 1px solid rgba(255,210,120,.35); }
@@ -396,15 +405,16 @@ function confetti(list) {
 
 // ---------- экраны ----------
 function menu() {
-  stopTimer(); tab = "day"; tabsBar(); ctrl("");
+  stopTimer(); stopGame(); mara = null; tab = "day"; tabsBar(); ctrl("");
   setSky(new Date().getHours()); backBtn(null);
   const vis = visible(), got = vis.reduce((a, h) => a + (ends[h.id] || []).filter(k => ENDS.includes(k)).length, 0);
   const total = vis.length * 4, sec = (ends["*"] || []).length;
   let html = `<div class="hero-head in"><div class="big" style="font-size:64px">🕰</div>
       <h1>${T("Один день", "Bir kun")}</h1>
-      <div class="sub">${T("Проживите день чужой жизни — 6 решений", "Birovning bir kunini yashang — 6 ta qaror")}</div>
+      <div class="sub">${T("Проживите день чужой жизни — 6 решений и 2 испытания", "Birovning bir kunini yashang — 6 ta qaror va 2 ta sinov")}</div>
       <div class="facts" style="justify-content:center"><span class="pill">⭐ ${vis.reduce((a, h) => a + best(h.id), 0)} / ${vis.length * 3}</span><span class="pill">🏷 ${got} / ${total}</span><span class="pill">🔓 ${sec} / ${Object.keys(D.secrets).length}</span></div></div>
     ${dayCard()}
+    <button class="go in" style="animation-delay:.07s" onclick="maraStart()">🏃 ${T("Марафон: 5 дней подряд", "Marafon: ketma-ket 5 kun")}${ends["M"] ? ` · ${T("рекорд", "rekord")} ⭐ ${ends["M"]}` : ""}</button>
     <button class="go soft in" style="animation-delay:.08s" onclick="randomHero()">🎲 ${T("Случайный герой", "Tasodifiy qahramon")}</button>`;
   let n = 0;
   for (const [g, ru, uz] of D.groups) {
@@ -428,9 +438,33 @@ function dayCard() {
       <span class="sub">${done ? "✅ " + T("Сегодня пройден — завтра будет новый", "Bugun oʻtildi — ertaga yangisi") : n ? T("Пройдите сегодня, чтобы не прервать серию", "Seriyani uzmaslik uchun bugun oʻting") : T("Каждый день — новый герой. Проходите подряд — растёт серия", "Har kuni — yangi qahramon. Ketma-ket oʻting — seriya oʻsadi")}</span></div>
     <span class="stars">${starRow(best(h.id))}</span></div>`;
 }
+// ---------- марафон: 5 дней подряд разных людей, звёзды складываются ----------
+let mara = null;
+const MARA = 5;
+function maraStart() {
+  const v = visible().slice();
+  for (let i = v.length - 1; i > 0; i--) { const j = rnd(i + 1); [v[i], v[j]] = [v[j], v[i]]; }
+  mara = { ids: v.slice(0, MARA).map(h => h.id), i: 0, stars: 0, log: [] };
+  haptic("medium"); start(mara.ids[0], true);
+}
+function maraNext() { mara.i++; start(mara.ids[mara.i], true); }
+function maraEnd() {
+  const rec = ends["M"] || 0, isRec = mara.stars > rec;
+  if (isRec) { ends["M"] = mara.stars; saveEnds(); }
+  setSky(23); ctrl(""); backBtn(menu);
+  show(`<div class="hero-head in"><div class="big" style="font-size:72px">🏁</div><h1>${T("Марафон пройден", "Marafon yakunlandi")}</h1>
+      <div class="bigstars" style="font-size:40px;margin-top:6px"><span class="on">★</span> ${mara.stars} / ${MARA * 3}</div>
+      ${isRec ? `<span class="pill fire">🏆 ${T("Новый рекорд!", "Yangi rekord!")}</span>` : `<span class="pill">${T("Рекорд", "Rekord")}: ⭐ ${rec}</span>`}</div>
+    <div class="glass in" style="animation-delay:.2s">${mara.log.map((e, i) => { const h = D.heroes.find(x => x.id === e.id);
+      return `<div class="peer"><div class="ava" style="width:46px;height:46px;font-size:24px;margin:0;${avaBg(h.id)}">${face(h)}</div><div style="flex:1"><b>${i + 1}. ${esc(h.name[L])}</b><br><span class="sub">«${esc(e.title)}»</span></div><span class="stars">${starRow(e.stars)}</span></div>`; }).join("")}</div>
+    <button class="go in" style="animation-delay:.4s" onclick="maraStart()">🏃 ${T("Ещё марафон", "Yana marafon")}</button>
+    <button class="go soft in" style="animation-delay:.5s" onclick="menu()">🕰 ${T("В меню", "Menyuga")}</button>`);
+  if (isRec) confetti(["🏆", "⭐", "✨", "🎉"]);
+}
 function randomHero() { const v = visible(); start(v[rnd(v.length)].id); }
 
-function start(id) {
+function start(id, inMara) {
+  if (!inMara) mara = null;
   const h = D.heroes.find(x => x.id === id);
   tab = "day"; tabsBar(); ctrl("");
   stopTimer();
@@ -439,10 +473,11 @@ function start(id) {
   const b = best(h.id), dh = dayHero() && dayHero().id === h.id;
   show(`<div style="height:3vh"></div>${bigFace(h)}
     <h1 class="intro-name in" style="animation-delay:.15s">${esc(h.name[L])}</h1>
+    ${mara ? `<p class="center in" style="animation-delay:.18s"><span class="pill fire">🏃 ${T("Марафон", "Marafon")} · ${T("день", "kun")} ${mara.i + 1} / ${MARA} · ⭐ ${mara.stars}</span></p>` : ""}
     ${dh || b ? `<p class="center in" style="animation-delay:.2s">${dh ? `<span class="pill fire">🔥 ${T("Герой дня", "Kun qahramoni")}</span> ` : ""}${b ? `<span class="pill">${T("Лучший результат", "Eng yaxshi natija")} <span class="stars">${starRow(b)}</span></span>` : ""}</p>` : ""}
     <div class="glass in" style="animation-delay:.3s"><p class="story" style="margin-top:0">${esc(h.intro[L])}</p>
       <div class="mission"><small>🎯 ${T("Цель дня", "Kun maqsadi")}</small><b>${esc(run.mis.t[L])}</b></div>
-      <p class="sub" style="margin-top:10px">⚡ ${T("На неожиданные события — 15 секунд. Не успеете — жизнь решит за вас.", "Kutilmagan voqealarga — 15 soniya. Ulgurmasangiz — hayot siz uchun hal qiladi.")}</p>
+      <p class="sub" style="margin-top:10px">⚡ ${T("На неожиданные события — 15 секунд. Не успеете — жизнь решит за вас.", "Kutilmagan voqealarga — 15 soniya. Ulgurmasangiz — hayot siz uchun hal qiladi.")}<br>🎮 ${T("В течение дня — 2 испытания на ловкость.", "Kun davomida — epchillik uchun 2 ta sinov.")}</p>
       <button class="go" onclick="scene()">☀️ ${T("Начать день", "Kunni boshlash")}</button></div>`);
 }
 
@@ -521,7 +556,94 @@ function choose(i, late) {
     ${late ? `<div class="late">⏱ ${T("Время вышло — жизнь решила за вас", "Vaqt tugadi — hayot siz uchun hal qildi")}</div>` : ""}
     <div class="chosen"><span>${late ? "🎲" : "✔️"}</span><span>${esc(o.lab[L])}</span></div>
     <div class="quote in" style="animation-delay:.15s">${esc(o.res[L])}</div><div class="chips">${chips(o.eff, .35)}</div></div>` + dayHist(1));
-  ctrl(`<button class="main" onclick="${last ? "finish()" : "scene()"}">${last ? "🌙 " + T("Чем закончился день?", "Kun qanday tugadi?") : "▶ " + T("Дальше", "Davom etish")}</button>`);
+  ctrl(`<button class="main" onclick="${last ? "finish()" : "nextStep()"}">${last ? "🌙 " + T("Чем закончился день?", "Kun qanday tugadi?") : "▶ " + T("Дальше", "Davom etish")}</button>`);
+}
+
+// =====================================================================
+// ---------- испытания внутри дня: после 2-го и 4-го решения ----------
+// Без чтения — на ловкость. Удалось — +1 к шкале цели дня (или к самой слабой шкале).
+function nextStep() {
+  if (!run.games) run.games = Math.random() < .5 ? [catchGame, aimGame] : [aimGame, catchGame];
+  if (run.pos === 2 && !run.g1) { run.g1 = 1; return run.games[0](); }
+  if (run.pos === 4 && !run.g2) { run.g2 = 1; return run.games[1](); }
+  scene();
+}
+const rewardKey = () => run.mis.k || STATS.slice().sort((a, b) => run.st[a] - run.st[b])[0];
+let gameLoop = null;
+function stopGame() { if (gameLoop) { clearInterval(gameLoop.iv); clearTimeout(gameLoop.to); cancelAnimationFrame(gameLoop.raf); gameLoop = null; } }
+function gameCard(title, rule, body) {
+  ctrl(""); stopTimer(); stopGame();
+  show(header() + `<div class="glass ask in"><span class="time">🎮 ${title}</span><p class="story">${rule}</p>${body}</div>` + dayHist());
+}
+function gameResult(ok, name, rk) {
+  stopGame();
+  const eff = ok ? { [rk]: 1 } : {};
+  if (ok) run.st[rk] += 1;
+  run.hist.unshift({ ic: "🎮", lab: name + (ok ? " — " + T("получилось", "uddalandi") : " — " + T("не вышло", "chiqmadi")), eff });
+  haptic(ok ? "heavy" : "light");
+  show(header(null, ok ? eff : null) + `<div class="glass in center"><div class="big" style="font-size:72px">${ok ? "🎉" : "😅"}</div>
+    <h2 style="font-size:22px">${ok ? T("Получилось!", "Uddaladingiz!") : T("Не вышло", "Chiqmadi")}</h2>
+    <p>${ok ? `${ICON[rk]} ${NAME[rk][L]} +1` : T("Ничего страшного — день продолжается.", "Hechqisi yoʻq — kun davom etadi.")}</p></div>` + dayHist(1));
+  if (ok) confetti(["✨", ICON[rk], "⭐"]);
+  ctrl(`<button class="main" onclick="scene()">▶ ${T("Дальше", "Davom etish")}</button>`);
+}
+
+// 1) «Поймай»: ловить свои значки, не трогать тучки
+function catchGame() {
+  const rk = rewardKey(), need = 7, secs = 10;
+  gameCard(T("Испытание: поймай", "Sinov: tut"),
+    T(`Поймайте ${need} ${ICON[rk]} за ${secs} секунд. Тучки 🌧 не трогайте — они отнимают.`, `${secs} soniyada ${need} ta ${ICON[rk]} tuting. 🌧 bulutlarga tegmang — ular kamaytiradi.`),
+    `<div class="field" id="fld"><div class="cnt" id="cnt">0 / ${need}</div></div><div class="tmbar"><i id="tmb"></i></div>
+     <button class="go" id="gbtn" onclick="catchRun('${rk}',${need},${secs})">▶ ${T("Начать", "Boshlash")}</button>`);
+}
+function catchRun(rk, need, secs) {
+  const fld = document.getElementById("fld"), cnt = document.getElementById("cnt"), bar = document.getElementById("tmb");
+  document.getElementById("gbtn").style.visibility = "hidden";
+  let got = 0;
+  bar.style.transition = `width ${secs}s linear`; requestAnimationFrame(() => bar.style.width = "0%");
+  const name = T("Поймай", "Tut");
+  gameLoop = { iv: setInterval(() => {
+    const bad = Math.random() < .28, b = document.createElement("button");
+    b.className = "tgt" + (bad ? " bad" : ""); b.textContent = bad ? "🌧" : ICON[rk];
+    b.style.left = 3 + Math.random() * 72 + "%"; b.style.top = 14 + Math.random() * 62 + "%";
+    b.onpointerdown = e => { e.preventDefault(); if (b.dataset.hit) return; b.dataset.hit = 1;
+      got = Math.max(0, got + (bad ? -1 : 1)); cnt.textContent = `${got} / ${need}`; haptic(bad ? "heavy" : "light");
+      b.classList.add(bad ? "miss" : "hit"); setTimeout(() => b.remove(), 250);
+      if (got >= need) gameResult(true, name, rk); };
+    fld.appendChild(b); setTimeout(() => b.remove(), 1050);
+  }, 480), to: setTimeout(() => gameResult(got >= need, name, rk), secs * 1000) };
+}
+
+// 2) «Точно в цель»: остановить бегунок в зелёной зоне — 2 попадания из 3
+function aimGame() {
+  const rk = rewardKey();
+  gameCard(T("Испытание: точно в цель", "Sinov: aniq nishonga"),
+    T(`Остановите бегунок в зелёной зоне. Нужно 2 попадания из 3 — и ${ICON[rk]} +1.`, `Yuguruvchini yashil zonada toʻxtating. 3 tadan 2 ta tegish kerak — va ${ICON[rk]} +1.`),
+    `<div class="aim"><i class="zone" id="zone"></i><b id="mk"></b></div><div class="center" id="tries" style="font-size:26px;letter-spacing:6px">○○○</div>
+     <button class="go" id="gbtn" onclick="aimRun('${rk}')">▶ ${T("Начать", "Boshlash")}</button>`);
+}
+function aimRun(rk) {
+  const btn = document.getElementById("gbtn"), mk = document.getElementById("mk"), zone = document.getElementById("zone"), tries = document.getElementById("tries");
+  const res = [], name = T("Точно в цель", "Aniq nishonga");
+  let z, w, speed, t0, pos = 0;
+  const round = () => {
+    w = 22 - res.length * 5; z = 8 + Math.random() * (84 - w); speed = .0017 + res.length * .0009; t0 = performance.now();
+    zone.style.left = z + "%"; zone.style.width = w + "%";
+    const tick = now => { pos = (1 - Math.cos((now - t0) * speed)) / 2 * 100; mk.style.left = pos + "%"; gameLoop.raf = requestAnimationFrame(tick); };
+    gameLoop.raf = requestAnimationFrame(tick);
+  };
+  gameLoop = { raf: 0 };
+  btn.textContent = "✋ " + T("СТОП", "TOʻXTA");
+  btn.onclick = () => {
+    if (!gameLoop) return;
+    cancelAnimationFrame(gameLoop.raf);
+    const hit = pos >= z && pos <= z + w; res.push(hit); haptic(hit ? "medium" : "light");
+    tries.textContent = res.map(x => x ? "🟢" : "🔴").join("") + "○".repeat(3 - res.length);
+    const hits = res.filter(Boolean).length;
+    if (hits >= 2 || res.length - hits >= 2 || res.length === 3) return setTimeout(() => gameResult(hits >= 2, name, rk), 500);
+    setTimeout(round, 450);
+  };
+  round();
 }
 
 // «Что было сегодня» — прошлые выборы дня, как история в «Жизни»
@@ -568,8 +690,13 @@ function finish() {
       <p class="center sub" style="margin-bottom:10px">${T("жизней изменил этот день", "kishining hayotini bu kun oʻzgartirdi")}</p>
       ${STATS.map(k => `<div class="row"><span>${ICON[k]} ${NAMEL[k][L]}</span><b class="${run.st[k] > 0 ? "up" : run.st[k] < 0 ? "down" : ""}">${bar(run.st[k])}</b></div>`).join("")}
       <p class="center" style="margin-top:12px"><span class="pill">${isNew ? "🆕 " + T("Новая концовка", "Yangi yakun") : T("Эта концовка уже была", "Bu yakun avval boʻlgan")} · ${got} / 4</span></p></div>
-    <button class="go in" style="animation-delay:1s" onclick="start('${run.h.id}')">🔁 ${T("Прожить этот день иначе", "Bu kunni boshqacha yashash")}</button>
-    <button class="go soft in" style="animation-delay:1.1s" onclick="menu()">🕰 ${T("Другой герой", "Boshqa qahramon")}</button>`);
+    ${mara ? "" : `<button class="go in" style="animation-delay:1s" onclick="start('${run.h.id}')">🔁 ${T("Прожить этот день иначе", "Bu kunni boshqacha yashash")}</button>
+    <button class="go soft in" style="animation-delay:1.1s" onclick="menu()">🕰 ${T("Другой герой", "Boshqa qahramon")}</button>`}`);
+  if (mara) {
+    mara.stars += stars; mara.log.push({ id: run.h.id, stars, title: en.title[L] });
+    ctrl(mara.i < MARA - 1 ? `<button class="main" onclick="maraNext()">🏃 ${T("День", "Kun")} ${mara.i + 2} / ${MARA} · ⭐ ${mara.stars}</button>`
+      : `<button class="main" onclick="maraEnd()">🏁 ${T("Итоги марафона", "Marafon natijalari")} · ⭐ ${mara.stars}</button>`);
+  }
   backBtn(menu);
   if (good || sk || stars === 3) confetti(sk ? ["🌟", "✨", "🎉", "💫"] : ["✨", "⭐", "💫"]);
   const el = document.getElementById("ppl"), N = en.n, t0 = performance.now() + 900;
@@ -589,7 +716,7 @@ function tabsBar() {
   document.getElementById("tabs").innerHTML = items.map(([k, e, t]) => `<button class="${tab === k ? "on" : ""}" onclick="go('${k}')"><i>${e}</i>${t}</button>`).join("");
 }
 function ctrl(html) { document.getElementById("ctrl").innerHTML = html; }
-function go(k) { haptic("light"); stopTimer(); if (k !== "life" && playing) { clearTimeout(playing); playing = null; } tab = k; tabsBar(); if (k === "day") menu(); else if (k === "life") lifeOpen(); else pastOpen(); }
+function go(k) { haptic("light"); stopTimer(); stopGame(); mara = null; if (k !== "life" && playing) { clearTimeout(playing); playing = null; } tab = k; tabsBar(); if (k === "day") menu(); else if (k === "life") lifeOpen(); else pastOpen(); }
 
 async function api(action, data) {
   const r = await fetch(API + "/api/" + action, { method: "POST", headers: { "Content-Type": "application/json" },
