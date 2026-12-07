@@ -10,7 +10,7 @@
 <style>
   :root {
     --font: "Nunito", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
-    --glass: rgba(255,255,255,.14); --glass-b: rgba(255,255,255,.28);
+    --glass: rgba(12,18,44,.52); --glass-b: rgba(255,255,255,.13);
     --ink: #1c2033; --good: #3ddc84; --bad: #ff6b6b; --gold: #ffd36b;
     --hill1: #2c3e7a; --hill2: #1f2d5c; --hill3: #15203f;
   }
@@ -42,7 +42,7 @@
   #app { max-width: 520px; margin: 0 auto; padding: 16px 16px 170px; min-height: 100vh; }
   .glass { background: var(--glass); border: 1px solid var(--glass-b); border-radius: 26px;
     backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%);
-    box-shadow: 0 10px 40px rgba(10,15,40,.25); padding: 18px; margin: 14px 0; }
+    box-shadow: 0 12px 40px rgba(5,10,30,.3); padding: 18px; margin: 14px 0; }
   .in { animation: rise .55s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes rise { from { opacity: 0; transform: translateY(22px) scale(.98); } to { opacity: 1; transform: none; } }
   @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
@@ -124,39 +124,72 @@
   .confetti { position: fixed; top: -40px; font-size: 22px; pointer-events: none; animation: fall linear forwards; z-index: 5; }
   @keyframes fall { to { transform: translateY(110vh) rotate(540deg); opacity: .2; } }
   /* ---------- вкладки ---------- */
-  #tabs { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 10; display: flex; gap: 4px;
-    padding: 5px; border-radius: 26px; background: rgba(16,22,48,.55); border: 1px solid rgba(255,255,255,.2);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 10px 30px rgba(0,0,0,.3); }
-  #tabs button { border: 0; background: transparent; color: rgba(255,255,255,.75); font-weight: 800; font-size: 13px; padding: 9px 14px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
-  #tabs button.on { background: rgba(255,255,255,.95); color: var(--ink); }
+  #tabs { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 10; display: flex;
+    width: min(340px, calc(100% - 40px)); padding: 5px; border-radius: 24px; background: rgba(10,14,34,.72); border: 1px solid rgba(255,255,255,.12);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  #tabs button { flex: 1; border: 0; background: transparent; color: rgba(255,255,255,.6); font-weight: 800; font-size: 11px; padding: 6px 0 5px; border-radius: 19px; cursor: pointer; line-height: 1.1; }
+  #tabs button i { display: block; font-style: normal; font-size: 21px; margin-bottom: 2px; }
+  #tabs button.on { background: rgba(255,255,255,.14); color: #fff; }
   /* ---------- жизнь ---------- */
-  .who { display: flex; align-items: center; gap: 14px; }
-  .who .ava { width: 74px; height: 74px; font-size: 38px; margin: 0; }
-  .flagb { position: absolute; right: -4px; bottom: -4px; font-size: 24px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
-  .age { font-size: 30px; font-weight: 900; line-height: 1; }
+  .hero-head { text-align: center; padding: 8px 0 4px; }
+  .hero-head .ava { width: 104px; height: 104px; font-size: 56px; }
+  .hero-head h1 { margin-top: 10px; }
+  .hero-head.mini { display: flex; align-items: center; gap: 14px; text-align: left; padding: 0; }
+  .hero-head.mini .ava { width: 64px; height: 64px; font-size: 34px; margin: 0; } .hero-head.mini .flagb { font-size: 20px; }
+  .hero-head.mini h1 { margin: 0; font-size: 24px; }
+  .hero-head .age { font-size: 17px; font-weight: 800; opacity: .9; }
+  .flagb { position: absolute; right: -2px; bottom: -2px; font-size: 30px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
   .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-  .ctrl { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 9; display: flex; gap: 8px; width: min(488px, calc(100% - 32px)); }
-  .ctrl button { flex: 1; border: 0; border-radius: 18px; padding: 14px 6px; font-weight: 900; font-size: 15px; cursor: pointer; color: #fff;
-    background: rgba(16,22,48,.55); border: 1px solid rgba(255,255,255,.25); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
-  .ctrl button.main { flex: 1.5; color: #2a1a00; background: linear-gradient(135deg, #ffe08a, #ffb347); border: 0; box-shadow: 0 8px 24px rgba(255,170,60,.4); }
+  .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  .bars .lb { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 800; margin-bottom: 5px; }
+  .bars .lb b { opacity: .75; }
+  .bars .tr { height: 8px; border-radius: 8px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .bars .tr i { display: block; height: 100%; border-radius: 8px; transition: width .8s cubic-bezier(.2,.8,.2,1); }
+  .ctrl { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 9; display: flex; gap: 10px; width: min(488px, calc(100% - 32px)); }
+  .ctrl:empty { display: none; }
+  .ctrl button { border: 0; border-radius: 20px; padding: 16px 18px; font-weight: 900; font-size: 16px; cursor: pointer; color: #fff;
+    background: rgba(10,14,34,.72); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+  .ctrl button.main { flex: 1; font-size: 17px; color: #2a1a00; background: linear-gradient(135deg, #ffe08a, #ffb347); border: 0; box-shadow: 0 8px 24px rgba(255,170,60,.4); }
   .ctrl button:active { transform: scale(.96); }
-  .ev { position: relative; display: flex; gap: 12px; padding: 9px 0 9px; border-bottom: 1px solid rgba(255,255,255,.1); font-weight: 700; line-height: 1.4; font-size: 15px; }
+  .ev { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.08); font-weight: 700; line-height: 1.45; font-size: 15.5px; }
   .ev:last-child { border: 0; }
-  .ev b { flex: none; min-width: 30px; height: 26px; border-radius: 13px; display: grid; place-items: center; font-size: 12.5px; background: rgba(255,255,255,.18); }
+  .ev b { flex: none; min-width: 34px; height: 24px; border-radius: 12px; display: grid; place-items: center; font-size: 12px; background: rgba(255,255,255,.14); }
   .ev.good b { background: #23b866; } .ev.bad b { background: #f0505a; } .ev.money b { background: #e0a32a; }
   .ev.fresh { animation: rise .5s ease both; }
-  .ask { background: linear-gradient(135deg, rgba(255,190,80,.5), rgba(255,120,90,.4)); }
-  .peer { display: flex; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.1); font-size: 14px; font-weight: 700; }
-  .peer:last-child { border: 0; } .peer.gone { opacity: .6; }
-  .err { background: rgba(240,80,90,.35); }
+  .more { display: block; width: 100%; margin-top: 8px; border: 0; background: rgba(255,255,255,.08); color: #fff; border-radius: 14px; padding: 11px; font-weight: 800; font-size: 14px; cursor: pointer; }
+  .ask { background: linear-gradient(135deg, rgba(120,80,255,.6), rgba(255,110,150,.5)); }
+  .kv { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 15px; font-weight: 700; }
+  .kv:last-child { border: 0; } .kv span { opacity: .7; } .kv b { text-align: right; }
+  .peer { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 14px; font-weight: 700; }
+  .peer:last-child { border: 0; } .peer.gone { opacity: .55; }
+  .err { background: rgba(240,80,90,.45); }
+  .bars .lb em { font-style: normal; font-size: 12px; margin-right: 6px; padding: 1px 6px; border-radius: 8px; animation: pop .5s ease both; }
+  .bars .lb em.up { background: #23b866; } .bars .lb em.down { background: #f0505a; }
+  .stage { position: relative; margin: 14px 6px 6px; height: 54px; }
+  .stage .trk { position: absolute; left: 0; right: 0; top: 30px; height: 6px; border-radius: 6px; background: rgba(255,255,255,.18); }
+  .stage .trk i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: linear-gradient(90deg, #ffe08a, #ffb347); transition: width .8s; }
+  .stage .trk b { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255,200,90,.45), 0 0 14px #ffd36b; transition: left .8s; }
+  .stage .st5 span { position: absolute; top: 0; transform: translateX(-50%); font-size: 18px; opacity: .45; transition: all .4s; }
+  .stage .st5 span.on { opacity: 1; transform: translateX(-50%) scale(1.3); }
+  .stage .stn { position: absolute; right: 0; top: 40px; font-size: 12px; font-weight: 900; opacity: .85; }
+  .row2 { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 15px; }
+  .row2:last-child { border: 0; } .row2 span { flex: none; width: 22px; text-align: center; } .row2 b { font-weight: 700; line-height: 1.4; }
+  .map { display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px; }
+  .map i { aspect-ratio: 1; border-radius: 4px; } .map i.now { box-shadow: 0 0 0 2px #fff; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(.8); } }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: 12px; font-weight: 800; opacity: .85; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .peer2 { flex: none; width: 150px; scroll-snap-align: start; padding: 12px; border-radius: 20px; background: rgba(12,18,44,.72); border: 1px solid rgba(255,255,255,.12);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); font-size: 13.5px; }
+  .peer2 .pf { font-size: 30px; } .peer2 b { display: block; margin-top: 4px; font-size: 14.5px; } .peer2 p { font-size: 13px; margin: 6px 0 0; line-height: 1.35; opacity: .9; }
+  .peer2.gone { opacity: .55; }
+  .globe { animation: pop .7s ease both, spin 14s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
 <div id="world">
   <div id="sky"></div><div id="stars"></div><div id="orb"></div>
-  <div class="cloud" style="top:16vh;width:120px;animation-duration:70s;animation-delay:-20s"></div>
-  <div class="cloud" style="top:27vh;width:80px;animation-duration:95s;animation-delay:-60s"></div>
-  <div class="cloud" style="top:9vh;width:150px;animation-duration:120s;animation-delay:-5s"></div>
   <svg id="hills" viewBox="0 0 400 140" preserveAspectRatio="none">
     <path id="h1" d="M0 70 Q60 30 120 60 T240 50 T400 55 V140 H0Z"/>
     <path id="h2" d="M0 95 Q80 60 160 88 T300 80 T400 90 V140 H0Z"/>
@@ -296,7 +329,11 @@ function backBtn(fn) {
   if (!fn) { tg.BackButton.hide(); return; }
   tg.BackButton.onClick(fn); tg.BackButton.show();
 }
-function show(html) { app.innerHTML = html; window.scrollTo({ top: 0 }); }
+function show(html, quiet) {
+  app.innerHTML = html;
+  // тихий режим (жизнь идёт сама): без анимации появления карточек и без прыжка наверх
+  if (quiet) app.querySelectorAll(".in").forEach(e => e.classList.remove("in")); else window.scrollTo({ top: 0 });
+}
 function confetti(list) {
   for (let i = 0; i < 26; i++) {
     const e = document.createElement("div");
@@ -312,14 +349,11 @@ function menu() {
   setSky(new Date().getHours()); backBtn(null);
   const vis = visible(), got = vis.reduce((a, h) => a + (ends[h.id] || []).filter(k => ENDS.includes(k)).length, 0);
   const total = vis.length * 4, sec = (ends["*"] || []).length;
-  let html = `<div class="in"><h1>🕰 ${T("Один день из жизни", "Hayotdan bir kun")} <span class="beta">${T("тест", "test")}</span></h1></div>
-    <div class="glass in" style="animation-delay:.05s"><div class="hero-top">
-      <div class="ring" style="--p:${Math.round(got / total * 100)}"><div>${got}</div></div>
-      <div><p style="margin:0">${T("Проживите один день чужой жизни. Шесть решений — и вы узнаете, что этот день изменил через 20 лет.",
-        "Boshqa birovning bir kunini yashang. Oltita qaror — va bu kun 20 yildan keyin nimani oʻzgartirganini bilasiz.")}</p></div></div>
-      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-        <span class="pill">🏷 ${got} / ${total} ${T("концовок", "yakun")}</span><span class="pill">🔓 ${sec} / ${Object.keys(D.secrets).length} ${T("секретных", "maxfiy")}</span></div>
-      <button class="go" onclick="randomHero()">🎲 ${T("Случайный герой", "Tasodifiy qahramon")}</button></div>`;
+  let html = `<div class="hero-head in"><div class="big" style="font-size:64px">🕰</div>
+      <h1>${T("Один день", "Bir kun")}</h1>
+      <div class="sub">${T("Проживите день чужой жизни — 6 решений", "Birovning bir kunini yashang — 6 ta qaror")}</div>
+      <div class="facts" style="justify-content:center"><span class="pill">🏷 ${got} / ${total}</span><span class="pill">🔓 ${sec} / ${Object.keys(D.secrets).length}</span></div></div>
+    <button class="go in" style="animation-delay:.08s" onclick="randomHero()">🎲 ${T("Случайный герой", "Tasodifiy qahramon")}</button>`;
   let n = 0;
   for (const [g, ru, uz] of D.groups) {
     const hs = vis.filter(h => h.g === g);
@@ -420,11 +454,11 @@ let tab = Q.get("tab") || (API ? "life" : "day");
 let life = null, busy = false, seen = 0, past = null;
 
 function tabsBar() {
-  const items = [["life", "🧬 " + T("Жизнь", "Hayot")], ["day", "🕰 " + T("Один день", "Bir kun")], ["past", "📜 " + T("Прошлые", "Oʻtganlar")]];
-  document.getElementById("tabs").innerHTML = items.map(([k, t]) => `<button class="${tab === k ? "on" : ""}" onclick="go('${k}')">${t}</button>`).join("");
+  const items = [["life", "🧬", T("Жизнь", "Hayot")], ["day", "🕰", T("Один день", "Bir kun")], ["past", "📜", T("Прошлые", "Oʻtganlar")]];
+  document.getElementById("tabs").innerHTML = items.map(([k, e, t]) => `<button class="${tab === k ? "on" : ""}" onclick="go('${k}')"><i>${e}</i>${t}</button>`).join("");
 }
 function ctrl(html) { document.getElementById("ctrl").innerHTML = html; }
-function go(k) { haptic("light"); tab = k; tabsBar(); if (k === "day") menu(); else if (k === "life") lifeOpen(); else pastOpen(); }
+function go(k) { haptic("light"); if (k !== "life" && playing) { clearTimeout(playing); playing = null; } tab = k; tabsBar(); if (k === "day") menu(); else if (k === "life") lifeOpen(); else pastOpen(); }
 
 async function api(action, data) {
   const r = await fetch(API + "/api/" + action, { method: "POST", headers: { "Content-Type": "application/json" },
@@ -437,8 +471,8 @@ async function api(action, data) {
 }
 async function lifeCall(action, data) {
   if (busy) return; busy = true;
-  try { const d = await api(action, data); if ("life" in d) life = d.life; if (tab === "life") lifeView(); }
-  catch (e) { if (tab === "life") show(`<div class="glass err in"><p>${esc(e.message)}</p></div>`); ctrl(""); }
+  try { const d = await api(action, data); prevStat = life && life.status; if ("life" in d) life = d.life; if (tab === "life") lifeView(); }
+  catch (e) { stopPlay(); if (tab === "life") show(`<div class="glass err in"><p>${esc(e.message)}</p></div>`); ctrl(""); }
   finally { busy = false; }
 }
 function lifeOpen() {
@@ -454,43 +488,97 @@ const money = x => (x < 0 ? "−" : "") + "$" + Math.round(Math.abs(x)).toString
 // вся жизнь — как один день: детство — утро, зрелость — день, старость — закат, после смерти — ночь
 const lifeHour = (age, alive) => !alive ? 23 : age < 18 ? 6 + age / 18 * 5 : age < 60 ? 11 + (age - 18) / 42 * 7 : 18 + Math.min(age - 60, 30) / 30 * 2.9;
 
-function lifeView() {
+let fullLog = false, fullSum = false, prevStat = null, playing = null;
+// ---------- жизнь идёт сама: год за годом, пока не встретится решение ----------
+function startPlay() {
+  if (playing) return stopPlay();
+  haptic("light"); fullLog = false;
+  const tick = async () => {
+    if (!playing) return;
+    await lifeCall("step", { years: 1 });
+    if (!life || !life.status.alive || life.pending || tab !== "life") return stopPlay();
+    playing = setTimeout(tick, 1100);
+  };
+  playing = setTimeout(tick, 10); lifeView(true);
+}
+function stopPlay() { if (playing) { clearTimeout(playing); playing = null; if (tab === "life" && life) lifeView(true); } }
+
+const STAGES = [[0, "👶", "Детство", "Bolalik"], [7, "🎒", "Школа", "Maktab"], [18, "🎓", "Юность", "Yoshlik"], [27, "💼", "Зрелость", "Yetuklik"], [60, "👵", "Старость", "Keksalik"]];
+function stageStrip(age) {
+  // этапы стоят на шкале равномерно, возраст между ними — пропорционально
+  const cur = STAGES.filter(x => age >= x[0]).length - 1, from = STAGES[cur][0], to = cur < 4 ? STAGES[cur + 1][0] : 90;
+  const at = i => i * 23 + 4, pos = Math.min(at(cur) + Math.min((age - from) / (to - from), 1) * 23, 100);
+  return `<div class="stage"><div class="trk"><i style="width:${pos}%"></i><b style="left:${pos}%"></b></div>
+    <div class="st5">${STAGES.map((x, i) => `<span class="${i === cur ? "on" : ""}" style="left:${at(i)}%">${x[1]}</span>`).join("")}</div>
+    <div class="stn">${STAGES[cur][L ? 3 : 2]}</div></div>`;
+}
+function lifeMap(cells, age) {
+  const tip = { bad: "#f0505a", key: "#ffd36b", wedding: "#ff8fc8", diploma: "#7fb2ff", job: "#7fb2ff", biz: "#e0a32a", business: "#e0a32a", good: "#3ddc84", money: "#e0a32a", m: "#e0a32a", info: "rgba(255,255,255,.28)" };
+  return `<div class="map">${cells.map((k, a) => `<i title="${a}" style="background:${tip[k] || "rgba(255,255,255,.1)"}"${a === age ? ' class="now"' : ""}></i>`).join("")}</div>
+    <div class="legend"><span><i style="background:#3ddc84"></i>${T("хорошее", "yaxshi")}</span><span><i style="background:#f0505a"></i>${T("трудное", "qiyin")}</span>
+    <span><i style="background:#ffd36b"></i>${T("поворот", "burilish")}</span><span><i style="background:#e0a32a"></i>${T("деньги", "pul")}</span></div>`;
+}
+
+function lifeView(quiet) {
   tabsBar();
   if (!life) {
-    setSky(6); ctrl("");
-    return show(`<div style="height:3vh"></div><div class="big">👶</div>
+    setSky(6);
+    ctrl(`<button class="main" onclick="seen=0;fullLog=false;prevStat=null;lifeCall('born',{mode:'births'})">👶 ${T("Родиться", "Tugʻilish")}</button>`);
+    return show(`<div style="height:5vh"></div><div class="big globe">🌍</div>
       <h1 class="center in" style="animation-delay:.1s">${T("Одна жизнь", "Bir hayot")}</h1>
-      <div class="glass in" style="animation-delay:.2s"><p class="story" style="margin-top:0">${T("Вы родитесь в случайной стране мира — с той вероятностью, с какой на самом деле рождаются дети. Дальше — вся жизнь, год за годом.",
-        "Siz dunyoning tasodifiy mamlakatida tugʻilasiz — haqiqatda bolalar qanday ehtimol bilan tugʻilsa, xuddi shunday. Keyin — butun hayot, yilma-yil.")}</p>
-        <button class="go" onclick="seen=0;lifeCall('born',{mode:'births'})">👶 ${T("Родиться", "Tugʻilish")}</button>
-        <button class="go soft" onclick="seen=0;lifeCall('born',{mode:'pop'})">🌍 ${T("Родиться по населению стран", "Aholi soni boʻyicha tugʻilish")}</button></div>`);
+      <p class="center sub in" style="animation-delay:.15s">${T("Каждую секунду на Земле рождаются 4 ребёнка.<br>Один из них — вы.", "Har soniyada Yerda 4 ta bola tugʻiladi.<br>Ulardan biri — siz.")}</p>
+      <div class="glass in" style="animation-delay:.2s"><p style="margin:0">${T("Страна, семья и судьба — случайны, как в жизни. Дальше — год за годом, со своими решениями.",
+        "Mamlakat, oila va taqdir — hayotdagidek tasodifiy. Keyin — yilma-yil, oʻz qarorlaringiz bilan.")}</p>
+        <button class="more" style="margin-top:14px" onclick="seen=0;fullLog=false;prevStat=null;lifeCall('born',{mode:'pop'})">🌍 ${T("Или родиться среди 8 млрд живущих", "Yoki 8 mlrd tirik odam orasida tugʻilish")}</button></div>`);
   }
-  const s = life.status, alive = s.alive, p = alive ? life.pending : null;
+  const s = life.status, alive = s.alive, p = alive ? life.pending : null, ps = prevStat && prevStat.name === s.name ? prevStat : null;
   setSky(lifeHour(s.age, alive));
-  const ring = (ico, nm, v) => { const col = v >= 60 ? "#3ddc84" : v >= 35 ? "#ffd36b" : "#ff6b6b";
-    return `<div class="m"><div class="c" style="--v:${v};--col:${col}"><span>${ico}</span></div><small>${nm} ${v}</small></div>`; };
-  const facts = [s.edu, s.job, s.income ? money(s.income) + T("/год", "/yil") : "", s.net ? "💵 " + money(s.net) : "",
-    s.partner ? "💍 " + s.partner : "", s.children.length ? "👶 " + s.children.length : ""].filter(Boolean);
-  let html = `<div class="glass in"><div class="who"><div class="ava" style="${avaBg(s.name)}">${s.icon || "🙂"}<span class="flagb">${s.flag}</span></div>
-      <div><div style="font-weight:900;font-size:20px">${esc(s.name)}</div><div class="age">${ageWord(s.age)}</div>
-      <div class="sub">${esc([s.city, s.country].filter(Boolean).join(" · "))}</div></div></div>
-      <div class="meters">${ring("❤️", T("Здоровье", "Salomatlik"), s.health)}${ring("🙂", T("Счастье", "Baxt"), s.happy)}${ring("📚", T("Знания", "Bilim"), s.know)}${ring("🤝", T("Люди", "Odamlar"), s.rel)}</div>
-      <div class="facts">${facts.map(f => `<span class="pill">${esc(f)}</span>`).join("")}</div></div>`;
-  if (p) html += `<div class="glass ask in" style="animation-delay:.1s"><h2>❓ ${T("Решение", "Qaror")}</h2><p class="story" style="margin-top:4px">${esc(p.text)}</p>` +
+  const bar = (k, ico, nm) => { const v = s[k], was = ps ? ps[k] : v, d = v - was, col = v >= 60 ? "#3ddc84" : v >= 35 ? "#ffd36b" : "#ff6b6b";
+    return `<div><div class="lb">${ico} ${nm}<b>${d ? `<em class="${d > 0 ? "up" : "down"}">${d > 0 ? "+" : "−"}${Math.abs(d)}</em>` : ""}${v}</b></div>
+      <div class="tr"><i data-v="${v}" style="width:${was}%;background:${col}"></i></div></div>`; };
+  let html = `<div class="hero-head ${p ? "mini" : ""} in"><div class="ava" style="${alive ? avaBg(s.name) : "background:radial-gradient(circle at 30% 25%,#9aa3c7,#4a5070)"}">${alive ? (s.icon || "🙂") : "🕯"}<span class="flagb">${s.flag}</span></div>
+      <div><h1>${esc(s.name)}</h1><div class="age">${alive ? ageWord(s.age) : T("Прожита жизнь · ", "Yashalgan umr · ") + ageWord(s.age)} · ${esc(s.city || s.country)}</div></div></div>`;
+  if (alive && !p) html += stageStrip(s.age);
+  if (p) html += `<div class="glass ask in" style="animation-delay:.1s"><p class="story" style="margin:0 0 4px">${esc(p.text)}</p>` +
     p.opts.map((o, i) => `<button class="opt in" style="animation-delay:${.2 + i * .07}s" onclick="lifeCall('choose',{index:${i}})"><span class="k">${i + 1}</span><span>${esc(o[1])}</span></button>`).join("") + `</div>`;
-  if (!alive) {
-    html += `<div class="glass secret in"><h2>🕯 ${T("Итог жизни", "Hayot yakuni")}</h2>${life.summary.map(t => `<p style="margin:5px 0">${esc(t)}</p>`).join("")}
-      <button class="go" onclick="life=null;seen=0;lifeView()">👶 ${T("Новая жизнь", "Yangi hayot")}</button></div>`;
-    if (life.companions && life.companions.length) html += `<div class="glass in"><h2>👥 ${T("Родились в ту же секунду", "Shu soniyada tugʻilganlar")}</h2>` +
-      life.companions.map(o => `<div class="peer ${o.alive ? "" : "gone"}"><span style="font-size:22px">${o.flag}</span><div>${o.icon || ""} <b>${esc(o.name)}</b> · ${esc(o.country)}<br><span class="sub">${esc(o.text)}</span></div></div>`).join("") + `</div>`;
+  if (alive) {
+    html += `<div class="glass in" style="animation-delay:.05s"><div class="bars">${bar("health", "❤️", T("Здоровье", "Salomatlik"))}${bar("happy", "🙂", T("Счастье", "Baxt"))}${bar("know", "📚", T("Знания", "Bilim"))}${bar("rel", "🤝", T("Люди", "Odamlar"))}</div></div>`;
+    // жизнь сейчас: работа, деньги, семья, увлечение
+    const inv = s.stocks + s.gold + s.crypto, rows = [];
+    rows.push(["💼", s.job ? s.job + (s.income ? ` · ${money(s.income)}${T("/год", "/yil")}` : "") : s.edu]);
+    if (s.age >= 14 && s.net > 0) rows.push(["💵", T("Капитал ", "Kapital ") + money(s.net) + (s.deposit ? ` · 🏦 ${money(s.deposit)}` : "") + (inv ? ` · 📈 ${money(inv)}` : "")]);
+    else if (s.age >= 14 && s.net < 0) rows.push(["💳", T("Долг ", "Qarz ") + money(-s.net)]);
+    if (s.biz.length) rows.push(["🏢", s.biz.join(", ")]);
+    if (s.assets.length) rows.push(["🏠", s.assets.join(", ")]);
+    if (s.partner) rows.push(["💍", s.partner]);
+    if (s.children.length) rows.push(["👶", s.children.join(", ")]);
+    if (s.hobby) rows.push(["🎨", s.hobby.replace(/^\S+\s/, "")]);
+    html += `<div class="glass in" style="animation-delay:.08s">${rows.map(([i, t]) => `<div class="row2"><span>${i}</span><b>${esc(t)}</b></div>`).join("")}</div>`;
   }
-  const total = life.log_total, from = total - life.log.length, fresh = seen ? total - seen : 0;
-  html += `<div class="glass in" style="animation-delay:.15s"><h2>📖 ${T("Ваша история", "Sizning tarixingiz")}</h2>` +
-    life.log.slice().reverse().slice(0, 40).map((e, i) => `<div class="ev ${e.k} ${i < fresh ? "fresh" : ""}" style="animation-delay:${i * .05}s"><b>${e.a}</b><span>${esc(e.t)}</span></div>`).join("") + `</div>`;
+  if (!alive) {
+    const rows = life.summary.slice(1).filter(t => !/^[❌✅]/.test(t)).map(t => { const m = /^([^:]{2,40}):\s(.+)$/.exec(t); return m ? `<div class="kv"><span>${esc(m[1])}</span><b>${esc(m[2])}</b></div>` : `<div class="kv"><b style="text-align:left">${esc(t)}</b></div>`; });
+    html += `<div class="glass in"><h2>🕯 ${T("Итог жизни", "Hayot yakuni")}</h2>${(fullSum ? rows : rows.slice(0, 6)).join("")}
+      ${rows.length > 6 ? `<button class="more" onclick="fullSum=!fullSum;lifeView(true)">${fullSum ? T("Свернуть", "Yigʻish") : T("Подробнее", "Batafsil") + ` (${rows.length - 6})`}</button>` : ""}</div>`;
+  }
+  if (life.dreams && life.dreams.length) html += `<div class="glass in" style="animation-delay:.1s"><h2>⭐ ${T("Мечты", "Orzular")}</h2>` +
+    life.dreams.map(d => `<div class="row2"><span>${d.ok ? "✅" : alive ? "⏳" : "❌"}</span><b style="${d.ok ? "" : "opacity:.8"}">${esc(d.t)}</b></div>`).join("") + `</div>`;
+  if (life.map && life.map.length > 1) html += `<div class="glass in" style="animation-delay:.12s"><h2>🗺 ${T("Жизнь по годам", "Yillar boʻyicha hayot")}</h2>${lifeMap(life.map, alive ? s.age : -1)}</div>`;
+  // история: только то, что случилось за последний шаг; остальное — по кнопке
+  const total = life.log_total, fresh = seen ? Math.max(total - seen, 0) : 0;
+  const all = life.log.slice().reverse(), shown = fullLog ? all : all.slice(0, Math.min(Math.max(fresh, 3), 8));
+  const hist = `<div class="glass in" style="animation-delay:.15s"><h2>📖 ${T("Что было", "Nima boʻldi")}</h2>` +
+    shown.map((e, i) => `<div class="ev ${e.k} ${i < fresh ? "fresh" : ""}" style="animation-delay:${i * .05}s"><b>${e.a}</b><span>${esc(e.t)}</span></div>`).join("") +
+    (all.length > shown.length || fullLog ? `<button class="more" onclick="fullLog=!fullLog;lifeView(true)">${fullLog ? T("Свернуть", "Yigʻish") : T("Вся история", "Butun tarix") + ` (${all.length})`}</button>` : "") + `</div>`;
+  // события года — сразу под шкалами, пока жизнь идёт; после смерти — ниже итога
+  html = alive ? html.replace(`<div class="glass in" style="animation-delay:.08s">`, hist + `<div class="glass in" style="animation-delay:.08s">`) : html + hist;
+  if (life.companions && life.companions.length) html += `<h2 class="gname">👥 ${T("Родились в ту же секунду", "Shu soniyada tugʻilganlar")}</h2><div class="rail">` +
+    life.companions.map(o => `<div class="peer2 ${o.alive ? "" : "gone"}"><div class="pf">${o.flag}</div><b>${o.icon || ""} ${esc(o.name)}</b><span class="sub">${esc(o.country)}</span><p>${esc(o.text)}</p></div>`).join("") + `</div>`;
   seen = total;
-  show(html);
-  ctrl(alive && !p ? `<button onclick="lifeCall('step',{years:1})">+1 ${T("год", "yil")}</button><button onclick="lifeCall('step',{years:5})">+5 ${T("лет", "yil")}</button>
-    <button class="main" onclick="lifeCall('step',{years:200})">⏩ ${T("До решения", "Qarorgacha")}</button>` : "");
+  show(html, quiet || !!playing);
+  requestAnimationFrame(() => requestAnimationFrame(() => app.querySelectorAll(".tr i[data-v]").forEach(e => e.style.width = e.dataset.v + "%")));
+  ctrl(!alive ? `<button class="main" onclick="life=null;seen=0;fullLog=false;fullSum=false;prevStat=null;lifeView()">👶 ${T("Новая жизнь", "Yangi hayot")}</button>`
+    : p ? "" : `<button onclick="stopPlay();fullLog=false;lifeCall('step',{years:200})" title="${T("До решения", "Qarorgacha")}">⏩</button>
+    <button class="main" onclick="startPlay()">${playing ? "⏸ " + T("Пауза", "Pauza") : "▶ " + T("Жить", "Yashash")}</button>`);
   if (p) haptic("medium");
   if (!alive) { try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("warning"); } catch (e) {} }
 }
@@ -498,16 +586,16 @@ function lifeView() {
 async function pastOpen() {
   backBtn(null); ctrl(""); setSky(20);
   const vis = visible(), got = vis.reduce((a, h) => a + (ends[h.id] || []).filter(k => ENDS.includes(k)).length, 0);
-  let html = `<h1 class="in">📜 ${T("Прошлые жизни", "Oʻtgan hayotlar")}</h1>
-    <div class="glass in"><h2>🕰 ${T("Один день", "Bir kun")}</h2><p>${T("Концовок открыто", "Ochilgan yakunlar")}: <b>${got}</b> / ${vis.length * 4} · 🔓 ${(ends["*"] || []).length} / ${Object.keys(D.secrets).length}</p></div>`;
+  let html = `<div class="hero-head in"><div class="big" style="font-size:64px">📜</div><h1>${T("Прошлые жизни", "Oʻtgan hayotlar")}</h1>
+    <div class="facts" style="justify-content:center"><span class="pill">🕰 ${got} / ${vis.length * 4}</span><span class="pill">🔓 ${(ends["*"] || []).length} / ${Object.keys(D.secrets).length}</span></div></div>`;
   if (!API) return show(html);
   show(html + `<div class="glass in"><p>⏳ ${T("Загружаю…", "Yuklanmoqda…")}</p></div>`);
   try {
     const d = await api("past");
     if (tab !== "past") return;
-    html += d.past.length ? d.past.map((l, i) => `<div class="glass in" style="animation-delay:${i * .04}s"><p style="font-weight:900;font-size:17px;margin:0">${esc(l.summary[0])}</p>
-      <p class="sub" style="margin:4px 0 0">${esc(l.summary[1] || "")}</p><p class="sub" style="margin:2px 0 0">${esc(l.summary[2] || "")}</p></div>`).join("")
-      : `<div class="glass in"><p>${T("Пока ни одной прожитой жизни.", "Hali birorta ham hayot yashalmagan.")}</p></div>`;
+    const val = t => (/^[^:]{2,40}:\s(.+)$/.exec(t || "") || [])[1] || t || "";
+    html += `<div class="glass in">` + (d.past.length ? d.past.map(l => `<div class="peer"><div><b>${esc(l.summary[0])}</b><br><span class="sub">${esc(val(l.summary[1]))} · ${esc(val(l.summary[2]))}</span></div></div>`).join("")
+      : `<p>${T("Пока ни одной прожитой жизни.", "Hali birorta ham hayot yashalmagan.")}</p>`) + `</div>`;
     show(html);
   } catch (e) { show(html + `<div class="glass err in"><p>${esc(e.message)}</p></div>`); }
 }
