@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Один день из жизни</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root { --card: rgba(255,255,255,.93); --ink: #1d2230; --soft: #5b6275; --good: #2e9e5b; --bad: #d64545; --acc: #4f6df5; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); }
+  body { background: #20263a; overflow-x: hidden; }
+  #sky { position: fixed; inset: 0; transition: background 1.2s ease; z-index: -2; }
+  #sun { position: fixed; width: 70px; height: 70px; opacity: .45; border-radius: 50%; right: 12%; transition: top 1.2s ease, background 1.2s ease, box-shadow 1.2s; z-index: -1; }
+  #app { max-width: 560px; margin: 0 auto; padding: 14px 14px 40px; min-height: 100%; }
+  .card { background: var(--card); border-radius: 18px; padding: 16px; margin: 12px 0; box-shadow: 0 6px 24px rgba(0,0,0,.18); animation: up .45s ease both; }
+  @keyframes up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+  h1 { font-size: 22px; margin: 4px 0 8px; } h2 { font-size: 18px; margin: 0 0 8px; }
+  .muted { color: var(--soft); font-size: 14px; line-height: 1.4; }
+  p { line-height: 1.45; margin: 6px 0; font-size: 16px; }
+  .title { color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  .group { color: #fff; font-weight: 600; margin: 18px 4px 6px; text-shadow: 0 1px 6px rgba(0,0,0,.4); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .hero { background: var(--card); border-radius: 16px; padding: 12px; cursor: pointer; display: flex; gap: 10px; align-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.15); transition: transform .15s; animation: up .4s ease both; }
+  .hero:active { transform: scale(.96); }
+  .hero .e { font-size: 30px; }
+  .hero .n { font-size: 14px; font-weight: 600; line-height: 1.2; }
+  .dots { margin-top: 4px; letter-spacing: 2px; font-size: 10px; color: #b8bdcc; } .dots b { color: var(--good); }
+  .avatar { font-size: 64px; text-align: center; animation: pop .5s ease both; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
+  .top { display: flex; align-items: center; gap: 10px; color: #fff; }
+  .top .e { font-size: 34px; } .top .n { font-weight: 700; } .top .s { font-size: 13px; opacity: .85; }
+  .gauges { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+  .g { background: rgba(0,0,0,.25); border-radius: 10px; padding: 5px 4px 6px; text-align: center; color: #fff; font-size: 16px; }
+  .g .bar { height: 6px; background: rgba(255,255,255,.25); border-radius: 3px; margin-top: 4px; position: relative; overflow: hidden; }
+  .g .bar i { position: absolute; top: 0; bottom: 0; transition: all .8s ease; border-radius: 3px; }
+  .g.flash { animation: pop .5s ease; }
+  .time { font-weight: 700; color: var(--acc); font-size: 15px; }
+  .opt { display: block; width: 100%; text-align: left; border: 2px solid #e3e6ef; background: #fff; border-radius: 14px; padding: 13px 14px; margin: 9px 0 0; font-size: 15.5px; line-height: 1.35; color: var(--ink); cursor: pointer; transition: transform .12s, border-color .2s; font-family: inherit; }
+  .opt:active { transform: scale(.98); } .opt:hover { border-color: var(--acc); }
+  .opt .k { display: inline-block; width: 24px; height: 24px; border-radius: 50%; background: var(--acc); color: #fff; text-align: center; line-height: 24px; font-size: 13px; margin-right: 8px; font-weight: 700; }
+  .chosen { border-left: 4px solid var(--acc); padding-left: 10px; font-weight: 600; }
+  .res { font-style: italic; color: #333a4d; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { border-radius: 20px; padding: 4px 10px; font-size: 14px; font-weight: 700; animation: pop .45s ease both; }
+  .chip.up { background: #dff5e7; color: var(--good); } .chip.down { background: #fde2e2; color: var(--bad); }
+  .btn { display: block; width: 100%; border: 0; border-radius: 14px; padding: 14px; font-size: 16px; font-weight: 700; color: #fff; background: var(--acc); margin-top: 12px; cursor: pointer; font-family: inherit; }
+  .btn.ghost { background: rgba(255,255,255,.9); color: var(--ink); }
+  .twist { background: linear-gradient(135deg, #6a4cf5, #b14cf5); color: #fff; }
+  .twist .muted { color: #efe9ff; }
+  .secret { background: linear-gradient(135deg, #f5b94c, #f56d4c); color: #fff; }
+  .people { font-size: 40px; font-weight: 800; color: var(--acc); text-align: center; }
+  .stat { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #eef0f5; font-size: 15px; }
+  .stat:last-child { border: 0; }
+  .badge { display: inline-block; background: #eef1ff; color: var(--acc); border-radius: 10px; padding: 3px 9px; font-size: 13px; font-weight: 700; }
+  .beta { display: inline-block; background: #ffe9a8; color: #7a5a00; border-radius: 8px; padding: 2px 7px; font-size: 12px; font-weight: 700; vertical-align: middle; }
+</style>
+</head>
+<body>
+<div id="sky"></div><div id="sun"></div>
+<div id="app"></div>
+<script>
+"use strict";
+const tg = window.Telegram && window.Telegram.WebApp;
+const Q = new URLSearchParams(location.search);
+const lc = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || "";
+let L = Q.get("l") === "uz" ? 1 : Q.get("l") === "ru" ? 0 : (lc === "uz" ? 1 : 0);
+const T = (ru, uz) => (L ? uz : ru);
+const app = document.getElementById("app");
+const STATS = ["m", "f", "p", "h", "r"];
+const ICON = { m: "💰", f: "👨‍👩‍👧", p: "🤝", h: "❤️", r: "⭐" };
+const NAME = { m: ["Деньги", "Pul"], f: ["Семья", "Oila"], p: ["Люди вокруг", "Atrofdagilar"], h: ["Здоровье", "Salomatlik"], r: ["Репутация", "Obroʻ"] };
+const ENDS = ["a+", "a-", "b+", "b-"];
+let D = null, run = null, ends = {};
+
+// ---------- хранение прогресса: облако Telegram, иначе браузер ----------
+const cloud = tg && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9") && tg.CloudStorage;
+function loadEnds() {
+  return new Promise(ok => {
+    const local = () => { try { ok(JSON.parse(localStorage.getItem("od_ends") || "{}")); } catch (e) { ok({}); } };
+    if (!cloud) return local();
+    cloud.getItem("od_ends", (err, v) => { if (err) return local(); try { ok(JSON.parse(v || "{}")); } catch (e) { ok({}); } });
+  });
+}
+function saveEnds() {
+  const s = JSON.stringify(ends);
+  try { localStorage.setItem("od_ends", s); } catch (e) {}
+  if (cloud) cloud.setItem("od_ends", s, () => {});
+}
+
+// ---------- небо по времени суток ----------
+const SKIES = [
+  [0, "linear-gradient(#0b1026,#1b2550 60%,#2b3a6b)", "#f4f1c9", 18, "0 0 40px #f4f1c9"],
+  [5, "linear-gradient(#2b3a6b,#c56b8a 60%,#ffb37b)", "#ffd27b", 55, "0 0 60px #ffb347"],
+  [8, "linear-gradient(#4aa3ff,#8fd0ff 60%,#d6f0ff)", "#ffe66b", 12, "0 0 70px #ffe66b"],
+  [12, "linear-gradient(#2f8cff,#7cc4ff 60%,#c9ecff)", "#fff3a0", 6, "0 0 80px #fff3a0"],
+  [16, "linear-gradient(#3c7bd6,#f6a96b 65%,#ffd59e)", "#ffc46b", 30, "0 0 70px #ff9f43"],
+  [19, "linear-gradient(#2a2f6b,#b2557d 55%,#f08a5d)", "#ff7b54", 60, "0 0 60px #ff7b54"],
+  [21, "linear-gradient(#0b1026,#1b2550 60%,#2b3a6b)", "#f4f1c9", 18, "0 0 40px #f4f1c9"],
+];
+function setSky(h) {
+  let s = SKIES[0];
+  for (const x of SKIES) if (h >= x[0]) s = x;
+  document.getElementById("sky").style.background = s[1];
+  const sun = document.getElementById("sun");
+  sun.style.background = s[2]; sun.style.top = s[3] + "px"; sun.style.boxShadow = s[4];
+  if (tg && tg.setHeaderColor) { try { tg.setHeaderColor(h >= 21 || h < 5 ? "#0b1026" : "#2f6fd6"); } catch (e) {} }
+}
+const hourOf = t => { const m = /(\d{1,2}):(\d\d)/.exec(t || ""); return m ? +m[1] : null; };
+
+// ---------- новогодний герой только в праздники (по Ташкенту) ----------
+function nyActive() {
+  const d = new Date(Date.now() + 5 * 3600 * 1000), m = d.getUTCMonth() + 1, day = d.getUTCDate();
+  return (m === 12 && day >= 20) || (m === 1 && day <= 10) || Q.get("ny") === "1";
+}
+const visible = () => D.heroes.filter(h => h.g !== "ny" || nyActive());
+
+// ---------- игра (та же логика, что в боте: oneday.py) ----------
+const rnd = n => Math.floor(Math.random() * n);
+function newRun(h) {
+  const pool = D.common.map((c, i) => i).filter(i => !(h.kid && D.common[i].adult) && !(D.common[i].only && !D.common[i].only.includes(h.id)));
+  const a = pool.splice(rnd(pool.length), 1)[0], b = pool[rnd(pool.length)];
+  return { h, seq: [["s", 0], ["c", a], ["s", 1], ["s", 2], ["c", b], ["s", 3]], pos: 0, st: { m: 0, f: 0, p: 0, h: 0, r: 0 }, br: "a", tw: undefined, hour: 7 };
+}
+const node = r => { const [k, i] = r.seq[r.pos]; return k === "s" ? r.h.scenes[i] : D.common[i]; };
+function applyOpt(r, i) {
+  const o = node(r).opts[i];
+  for (const k in o.eff) r.st[k] += o.eff[k];
+  if (o.br) r.br = o.br;
+  r.pos++;
+  if (r.pos === D.twist_at && r.tw === undefined) twist(r);
+  return o;
+}
+function twist(r) {
+  r.tw = null;
+  if (Math.random() >= D.twist_chance) return;
+  const fit = D.twists.map((t, i) => i).filter(i => { const t = D.twists[i]; return t.k && (t.v > 0 ? r.st[t.k] >= t.v : r.st[t.k] <= t.v); });
+  const i = fit.length ? fit[rnd(fit.length)] : D.twists.findIndex(t => !t.k);
+  for (const k in D.twists[i].eff) r.st[k] += D.twists[i].eff[k];
+  r.tw = i;
+}
+const score = s => s.f + s.p + s.h + (s.m + s.r) / 2;
+const ending = r => r.br + (score(r.st) >= r.h.thr[r.br] ? "+" : "-");
+function secret(r) {
+  const s = r.st;
+  if (STATS.every(k => s[k] >= 1)) return "perfect";
+  if (s.p >= 7 && (s.h <= -2 || s.m <= -3)) return "giver";
+  if (s.m >= 3 && s.f <= -2 && s.p <= -2) return "cold";
+  return null;
+}
+
+// ---------- экраны ----------
+const esc = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const bar = v => v >= 3 ? "▲▲" : v >= 1 ? "▲" : v <= -3 ? "▼▼" : v <= -1 ? "▼" : "•";
+const haptic = t => { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(t || "light"); } catch (e) {} };
+function chips(eff) {
+  return Object.entries(eff).filter(([, v]) => v).map(([k, v], i) =>
+    `<span class="chip ${v > 0 ? "up" : "down"}" style="animation-delay:${.15 + i * .12}s">${ICON[k]} ${bar(v)}</span>`).join("");
+}
+function gauges(st, flash) {
+  return `<div class="gauges">` + STATS.map(k => {
+    const v = Math.max(-6, Math.min(6, st[k])), w = Math.abs(v) / 6 * 50;
+    const style = v >= 0 ? `left:50%;width:${w}%;background:#5fe08f` : `right:50%;width:${w}%;background:#ff7b7b`;
+    return `<div class="g ${flash && flash[k] ? "flash" : ""}">${ICON[k]}<div class="bar"><i style="${style}"></i></div></div>`;
+  }).join("") + `</div>`;
+}
+function backBtn(fn) {
+  if (!tg || !tg.BackButton) return;
+  tg.BackButton.offClick(tg.__back || (() => {}));
+  if (!fn) { tg.BackButton.hide(); return; }
+  tg.__back = fn; tg.BackButton.onClick(fn); tg.BackButton.show();
+}
+
+function menu() {
+  setSky(8); backBtn(null); window.scrollTo(0, 0);
+  const vis = visible(), got = vis.reduce((a, h) => a + (ends[h.id] || []).length, 0);
+  const sec = (ends["*"] || []).length;
+  let html = `<h1 class="title">🕰 ${T("Один день из жизни", "Hayotdan bir kun")} <span class="beta">${T("тест", "test")}</span></h1>
+    <div class="card"><p>${T("Проживите один день чужой жизни: шесть решений с утра до ночи — а потом узнаете, что этот день изменил через 5 и 20 лет.",
+      "Boshqa odam hayotining bir kunini yashang: ertalabdan tungacha oltita qaror — keyin bu kun 5 va 20 yildan soʻng nimani oʻzgartirganini bilasiz.")}</p>
+    <p class="muted">${T("Концовок", "Yakunlar")}: <b>${got}</b> / ${vis.length * 4} · 🔓 ${T("секретных", "maxfiy")}: <b>${sec}</b> / ${Object.keys(D.secrets).length}</p></div>`;
+  let n = 0;
+  for (const [g, ru, uz] of D.groups) {
+    const hs = vis.filter(h => h.g === g);
+    if (!hs.length) continue;
+    html += `<div class="group">${L ? uz : ru}</div><div class="grid">` + hs.map(h => {
+      const e = ends[h.id] || [];
+      return `<div class="hero" style="animation-delay:${(n++) * .03}s" onclick="start('${h.id}')"><div class="e">${h.e}</div>
+        <div><div class="n">${esc(h.name[L])}</div><div class="dots">${ENDS.map(k => e.includes(k) ? "<b>●</b>" : "○").join("")}</div></div></div>`;
+    }).join("") + `</div>`;
+  }
+  html += `<button class="btn ghost" onclick="randomHero()">🎲 ${T("Случайный герой", "Tasodifiy qahramon")}</button>`;
+  app.innerHTML = html;
+}
+function randomHero() { const v = visible(); start(v[rnd(v.length)].id); }
+
+function start(id) {
+  const h = D.heroes.find(x => x.id === id);
+  run = newRun(h); haptic("medium");
+  setSky(6); backBtn(menu); window.scrollTo(0, 0);
+  app.innerHTML = `<div class="avatar">${h.e}</div><h1 class="title" style="text-align:center">${esc(h.name[L])}</h1>
+    <div class="card"><p>${esc(h.intro[L])}</p><button class="btn" onclick="scene()">${T("Начать день", "Kunni boshlash")} ☀️</button></div>`;
+}
+
+function header(flash) {
+  return `<div class="top"><div class="e">${run.h.e}</div><div><div class="n">${esc(run.h.name[L])}</div>
+    <div class="s">${T("Решение", "Qaror")} ${Math.min(run.pos + 1, 6)} / 6</div></div></div>${gauges(run.st, flash)}`;
+}
+function sceneCard(nd, kind) {
+  const when = kind === "s" ? nd.t[L] : "⚡ " + T("Неожиданно", "Kutilmaganda");
+  return `<div class="card"><div class="time">${esc(when)}</div><p>${esc(nd.text[L])}</p>`;
+}
+
+function scene(flash) {
+  const nd = node(run), kind = run.seq[run.pos][0];
+  if (kind === "s") { const h = hourOf(nd.t[0]); if (h !== null) run.hour = h; }
+  setSky(run.hour); window.scrollTo(0, 0);
+  let tw = "";
+  if (run.pos === D.twist_at && run.tw !== null && run.tw !== undefined) {
+    const t = D.twists[run.tw];
+    tw = `<div class="card twist"><h2>🌀 ${T("Поворот дня", "Kun burilishi")}</h2><p>${esc(t.text[L])}</p><div class="chips">${chips(t.eff)}</div></div>`;
+  }
+  app.innerHTML = header(flash) + tw + sceneCard(nd, kind) +
+    nd.opts.map((o, i) => `<button class="opt" style="animation:up .4s ${.1 + i * .08}s ease both" onclick="choose(${i})"><span class="k">${i + 1}</span>${esc(o.lab[L])}</button>`).join("") + `</div>`;
+}
+
+function choose(i) {
+  const nd = node(run), kind = run.seq[run.pos][0];
+  const o = applyOpt(run, i); haptic("light");
+  const flash = {}; for (const k in o.eff) if (o.eff[k]) flash[k] = 1;
+  const last = run.pos >= run.seq.length;
+  app.innerHTML = header(flash) + sceneCard(nd, kind) +
+    `<p class="chosen">${esc(o.lab[L])}</p><p class="res">${esc(o.res[L])}</p><div class="chips">${chips(o.eff)}</div>
+     <button class="btn" onclick="${last ? "finish()" : "scene()"}">${last ? T("Чем закончился день?", "Kun qanday tugadi?") + " 🌙" : T("Дальше", "Davom etish") + " →"}</button></div>`;
+}
+
+function finish() {
+  const key = ending(run), en = run.h.end[key], sk = secret(run);
+  const mine = ends[run.h.id] || [], isNew = !mine.includes(key);
+  if (isNew) ends[run.h.id] = mine.concat(key);
+  let secNew = false;
+  if (sk) { const s = ends["*"] || []; secNew = !s.includes(sk); if (secNew) ends["*"] = s.concat(sk); }
+  saveEnds(); haptic("heavy");
+  setSky(22); window.scrollTo(0, 0);
+  const got = (ends[run.h.id] || []).length;
+  const sec = sk ? `<div class="card secret" style="animation-delay:1.2s"><h2>🔓 ${T("Секретная концовка", "Maxfiy yakun")}: ${esc(D.secrets[sk].title[L])}${secNew ? " — " + T("впервые!", "birinchi marta!") : ""}</h2><p>${esc(D.secrets[sk].text[L])}</p></div>` : "";
+  app.innerHTML = `<div class="avatar">${run.h.e}</div>
+    <h1 class="title" style="text-align:center">«${esc(en.title[L])}»</h1>
+    <div class="card"><h2>🌙 ${T("Итог дня", "Kun yakuni")}</h2><p>${esc(en.day[L])}</p></div>
+    <div class="card" style="animation-delay:.4s"><h2>⏩ ${T("Через 5 лет", "5 yildan keyin")}</h2><p>${esc(en.y5[L])}</p></div>
+    <div class="card" style="animation-delay:.8s"><h2>⏩ ${T("Через 20 лет", "20 yildan keyin")}</h2><p>${esc(en.y20[L])}</p></div>
+    ${sec}
+    <div class="card" style="animation-delay:1.4s"><div class="people" id="ppl">0</div>
+      <p style="text-align:center" class="muted">${T("жизней изменил этот день", "kishining hayotini bu kun oʻzgartirdi")}</p>
+      ${STATS.map(k => `<div class="stat"><span>${ICON[k]} ${NAME[k][L]}</span><b>${bar(run.st[k])}</b></div>`).join("")}
+      <p style="text-align:center;margin-top:12px"><span class="badge">${isNew ? T("Новая концовка!", "Yangi yakun!") : T("Эта концовка уже была", "Bu yakun avval boʻlgan")} · ${got} / 4</span></p></div>
+    <button class="btn" onclick="start('${run.h.id}')">🔁 ${T("Этот же герой ещё раз", "Shu qahramon yana bir bor")}</button>
+    <button class="btn ghost" onclick="menu()">🕰 ${T("Другой герой", "Boshqa qahramon")}</button>`;
+  backBtn(menu);
+  const el = document.getElementById("ppl"), N = en.n, t0 = performance.now() + 1400;
+  const tick = now => { const k = Math.max(0, Math.min(1, (now - t0) / 1200)); el.textContent = Math.round(N * k); if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+
+// ---------- запуск ----------
+if (tg) { tg.ready(); tg.expand(); }
+document.documentElement.lang = L ? "uz" : "ru";
+Promise.all([fetch("data.json").then(r => r.json()), loadEnds()]).then(([d, e]) => { D = d; ends = e; menu(); })
+  .catch(() => { app.innerHTML = `<div class="card"><p>${T("Не удалось загрузить игру. Попробуйте ещё раз.", "Oʻyinni yuklab boʻlmadi. Yana urinib koʻring.")}</p></div>`; });
+</script>
+</body>
+</html>
