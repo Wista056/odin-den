@@ -2,74 +2,150 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Один день из жизни</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
-  :root { --card: rgba(255,255,255,.93); --ink: #1d2230; --soft: #5b6275; --good: #2e9e5b; --bad: #d64545; --acc: #4f6df5; }
+  :root {
+    --font: "Nunito", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+    --glass: rgba(255,255,255,.14); --glass-b: rgba(255,255,255,.28);
+    --ink: #1c2033; --good: #3ddc84; --bad: #ff6b6b; --gold: #ffd36b;
+    --hill1: #2c3e7a; --hill2: #1f2d5c; --hill3: #15203f;
+  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); }
-  body { background: #20263a; overflow-x: hidden; }
-  #sky { position: fixed; inset: 0; transition: background 1.2s ease; z-index: -2; }
-  #sun { position: fixed; width: 70px; height: 70px; opacity: .45; border-radius: 50%; right: 12%; transition: top 1.2s ease, background 1.2s ease, box-shadow 1.2s; z-index: -1; }
-  #app { max-width: 560px; margin: 0 auto; padding: 14px 14px 40px; min-height: 100%; }
-  .card { background: var(--card); border-radius: 18px; padding: 16px; margin: 12px 0; box-shadow: 0 6px 24px rgba(0,0,0,.18); animation: up .45s ease both; }
-  @keyframes up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-  @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
-  h1 { font-size: 22px; margin: 4px 0 8px; } h2 { font-size: 18px; margin: 0 0 8px; }
-  .muted { color: var(--soft); font-size: 14px; line-height: 1.4; }
-  p { line-height: 1.45; margin: 6px 0; font-size: 16px; }
-  .title { color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
-  .group { color: #fff; font-weight: 600; margin: 18px 4px 6px; text-shadow: 0 1px 6px rgba(0,0,0,.4); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-  .hero { background: var(--card); border-radius: 16px; padding: 12px; cursor: pointer; display: flex; gap: 10px; align-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.15); transition: transform .15s; animation: up .4s ease both; }
-  .hero:active { transform: scale(.96); }
-  .hero .e { font-size: 30px; }
-  .hero .n { font-size: 14px; font-weight: 600; line-height: 1.2; }
-  .dots { margin-top: 4px; letter-spacing: 2px; font-size: 10px; color: #b8bdcc; } .dots b { color: var(--good); }
-  .avatar { font-size: 64px; text-align: center; animation: pop .5s ease both; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
-  .top { display: flex; align-items: center; gap: 10px; color: #fff; }
-  .top .e { font-size: 34px; } .top .n { font-weight: 700; } .top .s { font-size: 13px; opacity: .85; }
-  .gauges { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
-  .g { background: rgba(0,0,0,.25); border-radius: 10px; padding: 5px 4px 6px; text-align: center; color: #fff; font-size: 16px; }
-  .g .bar { height: 6px; background: rgba(255,255,255,.25); border-radius: 3px; margin-top: 4px; position: relative; overflow: hidden; }
-  .g .bar i { position: absolute; top: 0; bottom: 0; transition: all .8s ease; border-radius: 3px; }
-  .g.flash { animation: pop .5s ease; }
-  .time { font-weight: 700; color: var(--acc); font-size: 15px; }
-  .opt { display: block; width: 100%; text-align: left; border: 2px solid #e3e6ef; background: #fff; border-radius: 14px; padding: 13px 14px; margin: 9px 0 0; font-size: 15.5px; line-height: 1.35; color: var(--ink); cursor: pointer; transition: transform .12s, border-color .2s; font-family: inherit; }
-  .opt:active { transform: scale(.98); } .opt:hover { border-color: var(--acc); }
-  .opt .k { display: inline-block; width: 24px; height: 24px; border-radius: 50%; background: var(--acc); color: #fff; text-align: center; line-height: 24px; font-size: 13px; margin-right: 8px; font-weight: 700; }
-  .chosen { border-left: 4px solid var(--acc); padding-left: 10px; font-weight: 600; }
-  .res { font-style: italic; color: #333a4d; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .chip { border-radius: 20px; padding: 4px 10px; font-size: 14px; font-weight: 700; animation: pop .45s ease both; }
-  .chip.up { background: #dff5e7; color: var(--good); } .chip.down { background: #fde2e2; color: var(--bad); }
-  .btn { display: block; width: 100%; border: 0; border-radius: 14px; padding: 14px; font-size: 16px; font-weight: 700; color: #fff; background: var(--acc); margin-top: 12px; cursor: pointer; font-family: inherit; }
-  .btn.ghost { background: rgba(255,255,255,.9); color: var(--ink); }
-  .twist { background: linear-gradient(135deg, #6a4cf5, #b14cf5); color: #fff; }
-  .twist .muted { color: #efe9ff; }
-  .secret { background: linear-gradient(135deg, #f5b94c, #f56d4c); color: #fff; }
-  .people { font-size: 40px; font-weight: 800; color: var(--acc); text-align: center; }
-  .stat { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #eef0f5; font-size: 15px; }
-  .stat:last-child { border: 0; }
-  .badge { display: inline-block; background: #eef1ff; color: var(--acc); border-radius: 10px; padding: 3px 9px; font-size: 13px; font-weight: 700; }
-  .beta { display: inline-block; background: #ffe9a8; color: #7a5a00; border-radius: 8px; padding: 2px 7px; font-size: 12px; font-weight: 700; vertical-align: middle; }
+  html, body { margin: 0; min-height: 100%; font-family: var(--font); color: #fff; }
+  body { background: #101830; overflow-x: hidden; }
+  button { font-family: inherit; }
+
+  /* ---------- сцена-пейзаж ---------- */
+  #world { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+  #sky { position: absolute; inset: 0; transition: background 1.6s ease; }
+  #stars { position: absolute; inset: 0; transition: opacity 1.6s ease;
+    background-image: radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 28% 42%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 44% 12%, #fff, transparent), radial-gradient(1px 1px at 61% 30%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 78% 16%, #fff, transparent), radial-gradient(1px 1px at 88% 38%, #fff, transparent),
+      radial-gradient(1px 1px at 8% 55%, #fff, transparent), radial-gradient(1.5px 1.5px at 52% 52%, #fff, transparent),
+      radial-gradient(1px 1px at 70% 60%, #fff, transparent), radial-gradient(1px 1px at 35% 68%, #fff, transparent);
+    animation: twinkle 4s ease-in-out infinite alternate; }
+  @keyframes twinkle { from { filter: brightness(.7); } to { filter: brightness(1.3); } }
+  #orb { position: absolute; width: 74px; height: 74px; border-radius: 50%; transition: all 1.6s ease; }
+  .cloud { position: absolute; height: 26px; border-radius: 26px; background: rgba(255,255,255,.55); filter: blur(1px); transition: opacity 1.6s; animation: drift linear infinite; }
+  .cloud::before, .cloud::after { content: ""; position: absolute; background: inherit; border-radius: 50%; }
+  .cloud::before { width: 40%; height: 180%; left: 18%; top: -70%; } .cloud::after { width: 32%; height: 140%; left: 50%; top: -45%; }
+  @keyframes drift { from { transform: translateX(-160px); } to { transform: translateX(110vw); } }
+  #hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 34vh; }
+  #hills path { transition: fill 1.6s ease; }
+
+  /* ---------- раскладка ---------- */
+  #app { max-width: 520px; margin: 0 auto; padding: 16px 16px calc(36vh); min-height: 100vh; }
+  .glass { background: var(--glass); border: 1px solid var(--glass-b); border-radius: 26px;
+    backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%);
+    box-shadow: 0 10px 40px rgba(10,15,40,.25); padding: 18px; margin: 14px 0; }
+  .in { animation: rise .55s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(22px) scale(.98); } to { opacity: 1; transform: none; } }
+  @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  p { margin: 6px 0; line-height: 1.5; font-size: 16.5px; font-weight: 600; }
+  .sub { font-size: 14px; opacity: .8; font-weight: 600; }
+  h1 { margin: 6px 0 2px; font-size: 28px; font-weight: 900; letter-spacing: -.3px; text-shadow: 0 2px 14px rgba(0,0,0,.25); }
+  h2 { margin: 0 0 6px; font-size: 17px; font-weight: 800; }
+
+  /* ---------- меню ---------- */
+  .hero-top { display: flex; align-items: center; gap: 14px; }
+  .ring { --p: 0; width: 64px; height: 64px; border-radius: 50%; flex: none; display: grid; place-items: center;
+    background: conic-gradient(var(--gold) calc(var(--p) * 1%), rgba(255,255,255,.18) 0); }
+  .ring > div { width: 52px; height: 52px; border-radius: 50%; background: rgba(16,24,48,.55); display: grid; place-items: center; font-weight: 900; font-size: 15px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.18); border-radius: 30px; padding: 5px 12px; font-size: 13.5px; font-weight: 800; }
+  .beta { background: var(--gold); color: #5a3d00; border-radius: 10px; padding: 2px 8px; font-size: 12px; font-weight: 900; vertical-align: middle; }
+  .gname { margin: 22px 4px 10px; font-weight: 900; font-size: 17px; text-shadow: 0 1px 8px rgba(0,0,0,.3); }
+  .rail { display: flex; gap: 12px; overflow-x: auto; padding: 4px 4px 10px; margin: 0 -16px; padding-left: 16px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .rail::-webkit-scrollbar { display: none; }
+  .tile { flex: none; width: 112px; scroll-snap-align: start; text-align: center; cursor: pointer; transition: transform .2s; }
+  .tile:active { transform: scale(.93); }
+  .ava { width: 92px; height: 92px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; font-size: 44px; position: relative;
+    box-shadow: 0 8px 24px rgba(0,0,0,.25), inset 0 -6px 14px rgba(0,0,0,.12), inset 0 4px 10px rgba(255,255,255,.35); }
+  .ava .dots { position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); display: flex; gap: 3px; background: rgba(16,24,48,.7); border-radius: 10px; padding: 3px 6px; }
+  .ava .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.3); } .ava .dots i.on { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
+  .tile .n { margin-top: 12px; font-size: 13.5px; font-weight: 800; line-height: 1.2; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+
+  /* ---------- день ---------- */
+  .bar-top { display: flex; align-items: center; gap: 12px; }
+  .bar-top .ava { width: 56px; height: 56px; font-size: 28px; margin: 0; }
+  .steps { display: flex; gap: 5px; margin-top: 6px; } .steps i { height: 5px; width: 22px; border-radius: 5px; background: rgba(255,255,255,.25); transition: background .4s; }
+  .steps i.done { background: #fff; } .steps i.now { background: var(--gold); }
+  .meters { display: flex; justify-content: space-between; margin-top: 16px; }
+  .m { text-align: center; width: 19%; }
+  .m .c { --v: 50; width: 50px; height: 50px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; font-size: 21px;
+    background: conic-gradient(var(--col) calc(var(--v) * 1%), rgba(255,255,255,.16) 0); transition: --v .8s; }
+  .m .c > span { width: 40px; height: 40px; border-radius: 50%; background: rgba(16,24,48,.5); display: grid; place-items: center; }
+  .m.flash .c { animation: pop .55s ease; }
+  .m small { display: block; margin-top: 4px; font-size: 11px; font-weight: 800; opacity: .85; }
+  .time { display: inline-flex; gap: 6px; align-items: center; background: rgba(255,255,255,.2); border-radius: 20px; padding: 4px 12px; font-weight: 900; font-size: 14px; }
+  .story { font-size: 18px; line-height: 1.5; font-weight: 700; margin: 12px 0 4px; }
+  .opt { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; border: 0; border-radius: 20px; padding: 15px 16px; margin: 10px 0 0;
+    background: rgba(255,255,255,.94); color: var(--ink); font-size: 16px; font-weight: 700; line-height: 1.35; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(10,15,40,.18); transition: transform .15s, box-shadow .2s; }
+  .opt:active { transform: scale(.97); }
+  .opt .k { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 14px;
+    background: linear-gradient(135deg, #6c7cff, #a66cff); }
+  .chosen { display: flex; gap: 10px; align-items: flex-start; background: rgba(255,255,255,.94); color: var(--ink); border-radius: 18px; padding: 12px 14px; margin-top: 12px; font-weight: 800; }
+  .quote { position: relative; padding: 4px 0 0 16px; margin-top: 12px; font-size: 17px; font-style: italic; font-weight: 700; line-height: 1.5; }
+  .quote::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 4px; width: 4px; border-radius: 4px; background: var(--gold); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { border-radius: 30px; padding: 6px 12px; font-size: 14px; font-weight: 900; animation: pop .5s ease both; }
+  .chip.up { background: #23b866; color: #fff; box-shadow: 0 4px 12px rgba(35,184,102,.35); }
+  .chip.down { background: #f0505a; color: #fff; box-shadow: 0 4px 12px rgba(240,80,90,.35); }
+  .go { display: block; width: 100%; border: 0; border-radius: 20px; padding: 16px; margin-top: 16px; font-size: 17px; font-weight: 900; cursor: pointer;
+    color: #2a1a00; background: linear-gradient(135deg, #ffe08a, #ffb347); box-shadow: 0 8px 24px rgba(255,170,60,.4); transition: transform .15s; }
+  .go:active { transform: scale(.97); }
+  .go.soft { color: #fff; background: rgba(255,255,255,.18); box-shadow: none; border: 1px solid var(--glass-b); }
+  .twist { background: linear-gradient(135deg, rgba(124,92,255,.55), rgba(214,92,255,.45)); }
+  .big { font-size: 84px; text-align: center; animation: pop .7s ease both, float 4s 1s ease-in-out infinite; filter: drop-shadow(0 10px 18px rgba(0,0,0,.3)); }
+  .intro-name { text-align: center; }
+
+  /* ---------- концовка ---------- */
+  .tl { position: relative; padding-left: 26px; }
+  .tl::before { content: ""; position: absolute; left: 8px; top: 8px; bottom: 8px; width: 2px; background: rgba(255,255,255,.3); }
+  .tl .st { position: relative; margin-bottom: 16px; }
+  .tl .st::before { content: ""; position: absolute; left: -24px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+  .tl .st:last-child { margin-bottom: 0; }
+  .people { font-size: 54px; font-weight: 900; text-align: center; line-height: 1; background: linear-gradient(135deg, #fff, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.14); font-weight: 700; }
+  .row:last-child { border: 0; } .row b.up { color: #b6ffd5; } .row b.down { color: #ffd0d0; }
+  .secret { background: linear-gradient(135deg, rgba(255,190,80,.55), rgba(255,100,80,.45)); }
+  .center { text-align: center; }
+  .confetti { position: fixed; top: -40px; font-size: 22px; pointer-events: none; animation: fall linear forwards; z-index: 5; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(540deg); opacity: .2; } }
 </style>
 </head>
 <body>
-<div id="sky"></div><div id="sun"></div>
+<div id="world">
+  <div id="sky"></div><div id="stars"></div><div id="orb"></div>
+  <div class="cloud" style="top:16vh;width:120px;animation-duration:70s;animation-delay:-20s"></div>
+  <div class="cloud" style="top:27vh;width:80px;animation-duration:95s;animation-delay:-60s"></div>
+  <div class="cloud" style="top:9vh;width:150px;animation-duration:120s;animation-delay:-5s"></div>
+  <svg id="hills" viewBox="0 0 400 140" preserveAspectRatio="none">
+    <path id="h1" d="M0 70 Q60 30 120 60 T240 50 T400 55 V140 H0Z"/>
+    <path id="h2" d="M0 95 Q80 60 160 88 T300 80 T400 90 V140 H0Z"/>
+    <path id="h3" d="M0 120 Q100 95 200 115 T400 112 V140 H0Z"/>
+  </svg>
+</div>
 <div id="app"></div>
 <script>
 "use strict";
 const tg = window.Telegram && window.Telegram.WebApp;
 const Q = new URLSearchParams(location.search);
 const lc = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || "";
-let L = Q.get("l") === "uz" ? 1 : Q.get("l") === "ru" ? 0 : (lc === "uz" ? 1 : 0);
+const L = Q.get("l") === "uz" ? 1 : Q.get("l") === "ru" ? 0 : (lc === "uz" ? 1 : 0);
 const T = (ru, uz) => (L ? uz : ru);
 const app = document.getElementById("app");
 const STATS = ["m", "f", "p", "h", "r"];
 const ICON = { m: "💰", f: "👨‍👩‍👧", p: "🤝", h: "❤️", r: "⭐" };
-const NAME = { m: ["Деньги", "Pul"], f: ["Семья", "Oila"], p: ["Люди вокруг", "Atrofdagilar"], h: ["Здоровье", "Salomatlik"], r: ["Репутация", "Obroʻ"] };
+const NAME = { m: ["Деньги", "Pul"], f: ["Семья", "Oila"], p: ["Люди", "Odamlar"], h: ["Здоровье", "Salomatlik"], r: ["Репутация", "Obroʻ"] };
+const NAMEL = { m: ["Деньги", "Pul"], f: ["Семья", "Oila"], p: ["Люди вокруг", "Atrofdagilar"], h: ["Здоровье", "Salomatlik"], r: ["Репутация", "Obroʻ"] };
+const COL = { m: "#ffd36b", f: "#ff9ec7", p: "#7fd6ff", h: "#ff7b7b", r: "#c9a6ff" };
 const ENDS = ["a+", "a-", "b+", "b-"];
 let D = null, run = null, ends = {};
 
@@ -88,23 +164,33 @@ function saveEnds() {
   if (cloud) cloud.setItem("od_ends", s, () => {});
 }
 
-// ---------- небо по времени суток ----------
+// ---------- пейзаж по времени суток ----------
+// [час, небо, цвет солнца/луны, свечение, звёзды, облака, холмы 1-3]
 const SKIES = [
-  [0, "linear-gradient(#0b1026,#1b2550 60%,#2b3a6b)", "#f4f1c9", 18, "0 0 40px #f4f1c9"],
-  [5, "linear-gradient(#2b3a6b,#c56b8a 60%,#ffb37b)", "#ffd27b", 55, "0 0 60px #ffb347"],
-  [8, "linear-gradient(#4aa3ff,#8fd0ff 60%,#d6f0ff)", "#ffe66b", 12, "0 0 70px #ffe66b"],
-  [12, "linear-gradient(#2f8cff,#7cc4ff 60%,#c9ecff)", "#fff3a0", 6, "0 0 80px #fff3a0"],
-  [16, "linear-gradient(#3c7bd6,#f6a96b 65%,#ffd59e)", "#ffc46b", 30, "0 0 70px #ff9f43"],
-  [19, "linear-gradient(#2a2f6b,#b2557d 55%,#f08a5d)", "#ff7b54", 60, "0 0 60px #ff7b54"],
-  [21, "linear-gradient(#0b1026,#1b2550 60%,#2b3a6b)", "#f4f1c9", 18, "0 0 40px #f4f1c9"],
+  [0,  "linear-gradient(180deg,#070b1f 0%,#141c46 55%,#2a2f6b 100%)", "#f4f1d0", "0 0 50px 10px rgba(244,241,208,.35)", 1, 0, ["#26306a", "#1a2250", "#10173a"]],
+  [5,  "linear-gradient(180deg,#26306a 0%,#8a5a9a 45%,#ff9e7a 80%,#ffd29a 100%)", "#ffd27b", "0 0 70px 20px rgba(255,180,80,.45)", .3, .5, ["#6a4f8a", "#4b3a6e", "#2e2550"]],
+  [8,  "linear-gradient(180deg,#3d8bff 0%,#7cc0ff 55%,#cdeaff 100%)", "#fff2a8", "0 0 80px 25px rgba(255,236,140,.55)", 0, 1, ["#5fb37a", "#3f9a64", "#2d7f50"]],
+  [12, "linear-gradient(180deg,#2a7cff 0%,#6cb8ff 55%,#bfe5ff 100%)", "#fff7c2", "0 0 90px 30px rgba(255,245,170,.6)", 0, 1, ["#6cc283", "#47a86b", "#338a56"]],
+  [16, "linear-gradient(180deg,#4a78d0 0%,#e9a37a 60%,#ffd39a 100%)", "#ffc46b", "0 0 80px 25px rgba(255,170,70,.5)", 0, .8, ["#9a9a6a", "#7a7f58", "#5a6046"]],
+  [19, "linear-gradient(180deg,#2b2d6e 0%,#a3508a 50%,#ff8a5c 85%,#ffb27a 100%)", "#ff7b54", "0 0 70px 20px rgba(255,110,70,.5)", .4, .4, ["#5a3a6e", "#43305a", "#2c2142"]],
+  [21, "linear-gradient(180deg,#070b1f 0%,#141c46 55%,#2a2f6b 100%)", "#f4f1d0", "0 0 50px 10px rgba(244,241,208,.35)", 1, 0, ["#26306a", "#1a2250", "#10173a"]],
 ];
 function setSky(h) {
   let s = SKIES[0];
   for (const x of SKIES) if (h >= x[0]) s = x;
   document.getElementById("sky").style.background = s[1];
-  const sun = document.getElementById("sun");
-  sun.style.background = s[2]; sun.style.top = s[3] + "px"; sun.style.boxShadow = s[4];
-  if (tg && tg.setHeaderColor) { try { tg.setHeaderColor(h >= 21 || h < 5 ? "#0b1026" : "#2f6fd6"); } catch (e) {} }
+  document.getElementById("stars").style.opacity = s[4];
+  document.querySelectorAll(".cloud").forEach(c => c.style.opacity = s[5]);
+  ["h1", "h2", "h3"].forEach((id, i) => document.getElementById(id).style.fill = s[6][i]);
+  // солнце днём и луна ночью идут по дуге над холмами
+  const day = h >= 5 && h < 21, t = day ? (h - 5) / 16 : ((h + 24 - 21) % 24) / 8;
+  const orb = document.getElementById("orb");
+  orb.style.left = `calc(${8 + t * 76}vw - 37px)`;
+  orb.style.bottom = `calc(${18 + Math.sin(t * Math.PI) * 26}vh)`;
+  orb.style.background = day ? `radial-gradient(circle at 40% 40%, #fff, ${s[2]} 60%)` : `radial-gradient(circle at 35% 35%, #fff, ${s[2]} 70%)`;
+  orb.style.boxShadow = s[3];
+  if (tg && tg.setHeaderColor) { try { tg.setHeaderColor(h >= 21 || h < 5 ? "#070b1f" : h < 8 ? "#26306a" : h >= 19 ? "#2b2d6e" : "#2a7cff"); } catch (e) {} }
+  if (tg && tg.setBackgroundColor) { try { tg.setBackgroundColor(s[6][2]); } catch (e) {} }
 }
 const hourOf = t => { const m = /(\d{1,2}):(\d\d)/.exec(t || ""); return m ? +m[1] : null; };
 
@@ -149,79 +235,100 @@ function secret(r) {
   return null;
 }
 
-// ---------- экраны ----------
+// ---------- мелочи интерфейса ----------
 const esc = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const bar = v => v >= 3 ? "▲▲" : v >= 1 ? "▲" : v <= -3 ? "▼▼" : v <= -1 ? "▼" : "•";
 const haptic = t => { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(t || "light"); } catch (e) {} };
-function chips(eff) {
+// у каждого героя свой цвет аватара — из его id
+const hue = id => [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
+const avaBg = id => { const h = hue(id); return `background: radial-gradient(circle at 30% 25%, hsl(${h},90%,82%), hsl(${(h + 40) % 360},75%,58%));`; };
+function chips(eff, d0) {
   return Object.entries(eff).filter(([, v]) => v).map(([k, v], i) =>
-    `<span class="chip ${v > 0 ? "up" : "down"}" style="animation-delay:${.15 + i * .12}s">${ICON[k]} ${bar(v)}</span>`).join("");
+    `<span class="chip ${v > 0 ? "up" : "down"}" style="animation-delay:${(d0 || .2) + i * .12}s">${ICON[k]} ${bar(v)}</span>`).join("");
 }
-function gauges(st, flash) {
-  return `<div class="gauges">` + STATS.map(k => {
-    const v = Math.max(-6, Math.min(6, st[k])), w = Math.abs(v) / 6 * 50;
-    const style = v >= 0 ? `left:50%;width:${w}%;background:#5fe08f` : `right:50%;width:${w}%;background:#ff7b7b`;
-    return `<div class="g ${flash && flash[k] ? "flash" : ""}">${ICON[k]}<div class="bar"><i style="${style}"></i></div></div>`;
+function meters(st, flash) {
+  return `<div class="meters">` + STATS.map(k => {
+    const v = Math.max(-6, Math.min(6, st[k])), pct = 50 + v / 6 * 50;
+    const col = v > 0 ? COL[k] : v < 0 ? "#ff6b6b" : "rgba(255,255,255,.45)";
+    return `<div class="m ${flash && flash[k] ? "flash" : ""}"><div class="c" style="--v:${pct};--col:${col}"><span>${ICON[k]}</span></div><small>${NAME[k][L]}</small></div>`;
   }).join("") + `</div>`;
 }
 function backBtn(fn) {
   if (!tg || !tg.BackButton) return;
-  tg.BackButton.offClick(tg.__back || (() => {}));
+  if (tg.__back) tg.BackButton.offClick(tg.__back);
+  tg.__back = fn || null;
   if (!fn) { tg.BackButton.hide(); return; }
-  tg.__back = fn; tg.BackButton.onClick(fn); tg.BackButton.show();
+  tg.BackButton.onClick(fn); tg.BackButton.show();
+}
+function show(html) { app.innerHTML = html; window.scrollTo({ top: 0 }); }
+function confetti(list) {
+  for (let i = 0; i < 26; i++) {
+    const e = document.createElement("div");
+    e.className = "confetti"; e.textContent = list[i % list.length];
+    e.style.left = Math.random() * 100 + "vw"; e.style.animationDuration = 2.4 + Math.random() * 2 + "s"; e.style.animationDelay = Math.random() * 1.2 + "s";
+    document.body.appendChild(e); setTimeout(() => e.remove(), 5200);
+  }
 }
 
+// ---------- экраны ----------
 function menu() {
-  setSky(8); backBtn(null); window.scrollTo(0, 0);
-  const vis = visible(), got = vis.reduce((a, h) => a + (ends[h.id] || []).length, 0);
-  const sec = (ends["*"] || []).length;
-  let html = `<h1 class="title">🕰 ${T("Один день из жизни", "Hayotdan bir kun")} <span class="beta">${T("тест", "test")}</span></h1>
-    <div class="card"><p>${T("Проживите один день чужой жизни: шесть решений с утра до ночи — а потом узнаете, что этот день изменил через 5 и 20 лет.",
-      "Boshqa odam hayotining bir kunini yashang: ertalabdan tungacha oltita qaror — keyin bu kun 5 va 20 yildan soʻng nimani oʻzgartirganini bilasiz.")}</p>
-    <p class="muted">${T("Концовок", "Yakunlar")}: <b>${got}</b> / ${vis.length * 4} · 🔓 ${T("секретных", "maxfiy")}: <b>${sec}</b> / ${Object.keys(D.secrets).length}</p></div>`;
+  setSky(new Date().getHours()); backBtn(null);
+  const vis = visible(), got = vis.reduce((a, h) => a + (ends[h.id] || []).filter(k => ENDS.includes(k)).length, 0);
+  const total = vis.length * 4, sec = (ends["*"] || []).length;
+  let html = `<div class="in"><h1>🕰 ${T("Один день из жизни", "Hayotdan bir kun")} <span class="beta">${T("тест", "test")}</span></h1></div>
+    <div class="glass in" style="animation-delay:.05s"><div class="hero-top">
+      <div class="ring" style="--p:${Math.round(got / total * 100)}"><div>${got}</div></div>
+      <div><p style="margin:0">${T("Проживите один день чужой жизни. Шесть решений — и вы узнаете, что этот день изменил через 20 лет.",
+        "Boshqa birovning bir kunini yashang. Oltita qaror — va bu kun 20 yildan keyin nimani oʻzgartirganini bilasiz.")}</p></div></div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <span class="pill">🏷 ${got} / ${total} ${T("концовок", "yakun")}</span><span class="pill">🔓 ${sec} / ${Object.keys(D.secrets).length} ${T("секретных", "maxfiy")}</span></div>
+      <button class="go" onclick="randomHero()">🎲 ${T("Случайный герой", "Tasodifiy qahramon")}</button></div>`;
   let n = 0;
   for (const [g, ru, uz] of D.groups) {
     const hs = vis.filter(h => h.g === g);
     if (!hs.length) continue;
-    html += `<div class="group">${L ? uz : ru}</div><div class="grid">` + hs.map(h => {
+    html += `<div class="gname in" style="animation-delay:${.1 + n * .02}s">${L ? uz : ru}</div><div class="rail">` + hs.map(h => {
       const e = ends[h.id] || [];
-      return `<div class="hero" style="animation-delay:${(n++) * .03}s" onclick="start('${h.id}')"><div class="e">${h.e}</div>
-        <div><div class="n">${esc(h.name[L])}</div><div class="dots">${ENDS.map(k => e.includes(k) ? "<b>●</b>" : "○").join("")}</div></div></div>`;
+      return `<div class="tile in" style="animation-delay:${.12 + (n++) * .025}s" onclick="start('${h.id}')">
+        <div class="ava" style="${avaBg(h.id)}">${h.e}<div class="dots">${ENDS.map(k => `<i class="${e.includes(k) ? "on" : ""}"></i>`).join("")}</div></div>
+        <div class="n">${esc(h.name[L])}</div></div>`;
     }).join("") + `</div>`;
   }
-  html += `<button class="btn ghost" onclick="randomHero()">🎲 ${T("Случайный герой", "Tasodifiy qahramon")}</button>`;
-  app.innerHTML = html;
+  show(html);
 }
 function randomHero() { const v = visible(); start(v[rnd(v.length)].id); }
 
 function start(id) {
   const h = D.heroes.find(x => x.id === id);
   run = newRun(h); haptic("medium");
-  setSky(6); backBtn(menu); window.scrollTo(0, 0);
-  app.innerHTML = `<div class="avatar">${h.e}</div><h1 class="title" style="text-align:center">${esc(h.name[L])}</h1>
-    <div class="card"><p>${esc(h.intro[L])}</p><button class="btn" onclick="scene()">${T("Начать день", "Kunni boshlash")} ☀️</button></div>`;
+  setSky(6); backBtn(menu);
+  show(`<div style="height:4vh"></div><div class="big">${h.e}</div>
+    <h1 class="intro-name in" style="animation-delay:.15s">${esc(h.name[L])}</h1>
+    <div class="glass in" style="animation-delay:.3s"><p class="story" style="margin-top:0">${esc(h.intro[L])}</p>
+      <button class="go" onclick="scene()">☀️ ${T("Начать день", "Kunni boshlash")}</button></div>`);
 }
 
 function header(flash) {
-  return `<div class="top"><div class="e">${run.h.e}</div><div><div class="n">${esc(run.h.name[L])}</div>
-    <div class="s">${T("Решение", "Qaror")} ${Math.min(run.pos + 1, 6)} / 6</div></div></div>${gauges(run.st, flash)}`;
+  const steps = run.seq.map((_, i) => `<i class="${i < run.pos ? "done" : i === run.pos ? "now" : ""}"></i>`).join("");
+  return `<div class="glass in" style="padding:14px 16px"><div class="bar-top"><div class="ava" style="${avaBg(run.h.id)}">${run.h.e}</div>
+    <div><div style="font-weight:900;font-size:17px">${esc(run.h.name[L])}</div><div class="steps">${steps}</div></div></div>${meters(run.st, flash)}</div>`;
 }
-function sceneCard(nd, kind) {
+function sceneHead(nd, kind) {
   const when = kind === "s" ? nd.t[L] : "⚡ " + T("Неожиданно", "Kutilmaganda");
-  return `<div class="card"><div class="time">${esc(when)}</div><p>${esc(nd.text[L])}</p>`;
+  return `<span class="time">${esc(when)}</span><p class="story">${esc(nd.text[L])}</p>`;
 }
 
-function scene(flash) {
+function scene() {
   const nd = node(run), kind = run.seq[run.pos][0];
   if (kind === "s") { const h = hourOf(nd.t[0]); if (h !== null) run.hour = h; }
-  setSky(run.hour); window.scrollTo(0, 0);
+  setSky(run.hour);
   let tw = "";
   if (run.pos === D.twist_at && run.tw !== null && run.tw !== undefined) {
     const t = D.twists[run.tw];
-    tw = `<div class="card twist"><h2>🌀 ${T("Поворот дня", "Kun burilishi")}</h2><p>${esc(t.text[L])}</p><div class="chips">${chips(t.eff)}</div></div>`;
+    tw = `<div class="glass twist in" style="animation-delay:.1s"><h2>🌀 ${T("Поворот дня", "Kun burilishi")}</h2><p>${esc(t.text[L])}</p><div class="chips">${chips(t.eff, .4)}</div></div>`;
   }
-  app.innerHTML = header(flash) + tw + sceneCard(nd, kind) +
-    nd.opts.map((o, i) => `<button class="opt" style="animation:up .4s ${.1 + i * .08}s ease both" onclick="choose(${i})"><span class="k">${i + 1}</span>${esc(o.lab[L])}</button>`).join("") + `</div>`;
+  show(header() + tw + `<div class="glass in" style="animation-delay:${tw ? .35 : .1}s">${sceneHead(nd, kind)}` +
+    nd.opts.map((o, i) => `<button class="opt in" style="animation-delay:${(tw ? .5 : .25) + i * .09}s" onclick="choose(${i})"><span class="k">${i + 1}</span><span>${esc(o.lab[L])}</span></button>`).join("") + `</div>`);
 }
 
 function choose(i) {
@@ -229,36 +336,41 @@ function choose(i) {
   const o = applyOpt(run, i); haptic("light");
   const flash = {}; for (const k in o.eff) if (o.eff[k]) flash[k] = 1;
   const last = run.pos >= run.seq.length;
-  app.innerHTML = header(flash) + sceneCard(nd, kind) +
-    `<p class="chosen">${esc(o.lab[L])}</p><p class="res">${esc(o.res[L])}</p><div class="chips">${chips(o.eff)}</div>
-     <button class="btn" onclick="${last ? "finish()" : "scene()"}">${last ? T("Чем закончился день?", "Kun qanday tugadi?") + " 🌙" : T("Дальше", "Davom etish") + " →"}</button></div>`;
+  show(header(flash) + `<div class="glass in">${sceneHead(nd, kind)}
+    <div class="chosen"><span>✔️</span><span>${esc(o.lab[L])}</span></div>
+    <div class="quote in" style="animation-delay:.15s">${esc(o.res[L])}</div><div class="chips">${chips(o.eff, .35)}</div>
+    <button class="go in" style="animation-delay:.45s" onclick="${last ? "finish()" : "scene()"}">${last ? "🌙 " + T("Чем закончился день?", "Kun qanday tugadi?") : T("Дальше", "Davom etish") + " →"}</button></div>`);
 }
 
 function finish() {
-  const key = ending(run), en = run.h.end[key], sk = secret(run);
+  const key = ending(run), en = run.h.end[key], sk = secret(run), good = key.endsWith("+");
   const mine = ends[run.h.id] || [], isNew = !mine.includes(key);
   if (isNew) ends[run.h.id] = mine.concat(key);
   let secNew = false;
   if (sk) { const s = ends["*"] || []; secNew = !s.includes(sk); if (secNew) ends["*"] = s.concat(sk); }
   saveEnds(); haptic("heavy");
-  setSky(22); window.scrollTo(0, 0);
+  setSky(22);
   const got = (ends[run.h.id] || []).length;
-  const sec = sk ? `<div class="card secret" style="animation-delay:1.2s"><h2>🔓 ${T("Секретная концовка", "Maxfiy yakun")}: ${esc(D.secrets[sk].title[L])}${secNew ? " — " + T("впервые!", "birinchi marta!") : ""}</h2><p>${esc(D.secrets[sk].text[L])}</p></div>` : "";
-  app.innerHTML = `<div class="avatar">${run.h.e}</div>
-    <h1 class="title" style="text-align:center">«${esc(en.title[L])}»</h1>
-    <div class="card"><h2>🌙 ${T("Итог дня", "Kun yakuni")}</h2><p>${esc(en.day[L])}</p></div>
-    <div class="card" style="animation-delay:.4s"><h2>⏩ ${T("Через 5 лет", "5 yildan keyin")}</h2><p>${esc(en.y5[L])}</p></div>
-    <div class="card" style="animation-delay:.8s"><h2>⏩ ${T("Через 20 лет", "20 yildan keyin")}</h2><p>${esc(en.y20[L])}</p></div>
+  const sec = sk ? `<div class="glass secret in" style="animation-delay:1.1s"><h2>🔓 ${T("Секретная концовка", "Maxfiy yakun")}${secNew ? " · " + T("впервые!", "birinchi marta!") : ""}</h2>
+    <p style="font-size:19px;font-weight:900">${esc(D.secrets[sk].title[L])}</p><p>${esc(D.secrets[sk].text[L])}</p></div>` : "";
+  show(`<div style="height:2vh"></div><div class="big">${run.h.e}</div>
+    <div class="center in" style="animation-delay:.15s"><span class="pill">${good ? "✨ " + T("Хороший финал", "Yaxshi yakun") : "🌧 " + T("Непростой финал", "Ogʻir yakun")}</span>
+      <h1 style="margin-top:10px">«${esc(en.title[L])}»</h1></div>
+    <div class="glass in" style="animation-delay:.35s"><div class="tl">
+      <div class="st"><h2>🌙 ${T("Вечер этого дня", "Shu kunning oqshomi")}</h2><p>${esc(en.day[L])}</p></div>
+      <div class="st"><h2>⏩ ${T("Через 5 лет", "5 yildan keyin")}</h2><p>${esc(en.y5[L])}</p></div>
+      <div class="st"><h2>⏩ ${T("Через 20 лет", "20 yildan keyin")}</h2><p>${esc(en.y20[L])}</p></div></div></div>
     ${sec}
-    <div class="card" style="animation-delay:1.4s"><div class="people" id="ppl">0</div>
-      <p style="text-align:center" class="muted">${T("жизней изменил этот день", "kishining hayotini bu kun oʻzgartirdi")}</p>
-      ${STATS.map(k => `<div class="stat"><span>${ICON[k]} ${NAME[k][L]}</span><b>${bar(run.st[k])}</b></div>`).join("")}
-      <p style="text-align:center;margin-top:12px"><span class="badge">${isNew ? T("Новая концовка!", "Yangi yakun!") : T("Эта концовка уже была", "Bu yakun avval boʻlgan")} · ${got} / 4</span></p></div>
-    <button class="btn" onclick="start('${run.h.id}')">🔁 ${T("Этот же герой ещё раз", "Shu qahramon yana bir bor")}</button>
-    <button class="btn ghost" onclick="menu()">🕰 ${T("Другой герой", "Boshqa qahramon")}</button>`;
+    <div class="glass in" style="animation-delay:.8s"><div class="people" id="ppl">0</div>
+      <p class="center sub" style="margin-bottom:10px">${T("жизней изменил этот день", "kishining hayotini bu kun oʻzgartirdi")}</p>
+      ${STATS.map(k => `<div class="row"><span>${ICON[k]} ${NAMEL[k][L]}</span><b class="${run.st[k] > 0 ? "up" : run.st[k] < 0 ? "down" : ""}">${bar(run.st[k])}</b></div>`).join("")}
+      <p class="center" style="margin-top:12px"><span class="pill">${isNew ? "🆕 " + T("Новая концовка", "Yangi yakun") : T("Эта концовка уже была", "Bu yakun avval boʻlgan")} · ${got} / 4</span></p></div>
+    <button class="go in" style="animation-delay:1s" onclick="start('${run.h.id}')">🔁 ${T("Прожить этот день иначе", "Bu kunni boshqacha yashash")}</button>
+    <button class="go soft in" style="animation-delay:1.1s" onclick="menu()">🕰 ${T("Другой герой", "Boshqa qahramon")}</button>`);
   backBtn(menu);
-  const el = document.getElementById("ppl"), N = en.n, t0 = performance.now() + 1400;
-  const tick = now => { const k = Math.max(0, Math.min(1, (now - t0) / 1200)); el.textContent = Math.round(N * k); if (k < 1) requestAnimationFrame(tick); };
+  if (good || sk) confetti(sk ? ["🌟", "✨", "🎉", "💫"] : ["✨", "⭐", "💫"]);
+  const el = document.getElementById("ppl"), N = en.n, t0 = performance.now() + 900;
+  const tick = now => { const k = Math.max(0, Math.min(1, (now - t0) / 1300)); el.textContent = Math.round(N * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 }
 
@@ -266,7 +378,7 @@ function finish() {
 if (tg) { tg.ready(); tg.expand(); }
 document.documentElement.lang = L ? "uz" : "ru";
 Promise.all([fetch("data.json").then(r => r.json()), loadEnds()]).then(([d, e]) => { D = d; ends = e; menu(); })
-  .catch(() => { app.innerHTML = `<div class="card"><p>${T("Не удалось загрузить игру. Попробуйте ещё раз.", "Oʻyinni yuklab boʻlmadi. Yana urinib koʻring.")}</p></div>`; });
+  .catch(() => { app.innerHTML = `<div class="glass"><p>${T("Не удалось загрузить игру. Попробуйте ещё раз.", "Oʻyinni yuklab boʻlmadi. Yana urinib koʻring.")}</p></div>`; });
 </script>
 </body>
 </html>
