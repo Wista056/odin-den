@@ -157,6 +157,16 @@
   .ev.good b { background: #23b866; } .ev.bad b { background: #f0505a; } .ev.money b { background: #e0a32a; }
   .ev.fresh { animation: rise .5s ease both; }
   .more { display: block; width: 100%; margin-top: 8px; border: 0; background: rgba(255,255,255,.08); color: #fff; border-radius: 14px; padding: 11px; font-weight: 800; font-size: 14px; cursor: pointer; }
+  .fin { white-space: normal; line-height: 1.5; font-size: 15px; font-weight: 600; }
+  .fin b { font-weight: 900; } .fin i { opacity: .78; font-size: 14px; }
+  .fin .note { display: block; margin: -2px 0 12px; padding: 10px 12px; border-radius: 14px; background: rgba(255,211,107,.18); font-style: normal; opacity: 1; }
+  .fin .note.no { background: rgba(240,80,90,.3); }
+  .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .fgrid button { margin: 0; border: 0; border-radius: 18px; padding: 15px 10px; font-weight: 900; font-size: 14.5px; color: #fff; cursor: pointer;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.14); }
+  .fgrid button:active, .fact:active { transform: scale(.97); }
+  .fact { display: block; width: 100%; text-align: left; margin: 8px 0 0; border: 0; border-radius: 16px; padding: 13px 15px; font-weight: 800; font-size: 15px; color: #fff; cursor: pointer;
+    background: linear-gradient(135deg, rgba(120,80,255,.5), rgba(80,140,255,.4)); }
   .ask { background: linear-gradient(135deg, rgba(120,80,255,.6), rgba(255,110,150,.5)); }
   .kv { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 15px; font-weight: 700; }
   .kv:last-child { border: 0; } .kv span { opacity: .7; } .kv b { text-align: right; }
@@ -716,7 +726,7 @@ function tabsBar() {
   document.getElementById("tabs").innerHTML = items.map(([k, e, t]) => `<button class="${tab === k ? "on" : ""}" onclick="go('${k}')"><i>${e}</i>${t}</button>`).join("");
 }
 function ctrl(html) { document.getElementById("ctrl").innerHTML = html; }
-function go(k) { haptic("light"); stopTimer(); stopGame(); mara = null; if (k !== "life" && playing) { clearTimeout(playing); playing = null; } tab = k; tabsBar(); if (k === "day") menu(); else if (k === "life") lifeOpen(); else pastOpen(); }
+function go(k) { haptic("light"); stopTimer(); stopGame(); mara = null; fin = null; if (k !== "life" && playing) { clearTimeout(playing); playing = null; } tab = k; tabsBar(); if (k === "day") menu(); else if (k === "life") lifeOpen(); else pastOpen(); }
 
 async function api(action, data) {
   const r = await fetch(API + "/api/" + action, { method: "POST", headers: { "Content-Type": "application/json" },
@@ -811,7 +821,8 @@ function lifeView(quiet) {
     if (s.partner) rows.push(["💍", s.partner]);
     if (s.children.length) rows.push(["👶", s.children.join(", ")]);
     if (s.hobby) rows.push(["🎨", s.hobby.replace(/^\S+\s/, "")]);
-    html += `<div class="glass in" style="animation-delay:.08s">${rows.map(([i, t]) => `<div class="row2"><span>${i}</span><b>${esc(t)}</b></div>`).join("")}</div>`;
+    html += `<div class="glass in" style="animation-delay:.08s">${rows.map(([i, t]) => `<div class="row2"><span>${i}</span><b>${esc(t)}</b></div>`).join("")}` +
+      (s.age >= 18 ? `<button class="more" onclick="finOpen('m')">💼 ${T("Капитал и бизнес", "Kapital va biznes")}</button>` : "") + `</div>`;
   }
   if (!alive) {
     const rows = life.summary.slice(1).filter(t => !/^[❌✅]/.test(t)).map(t => { const m = /^([^:]{2,40}):\s(.+)$/.exec(t); return m ? `<div class="kv"><span>${esc(m[1])}</span><b>${esc(m[2])}</b></div>` : `<div class="kv"><b style="text-align:left">${esc(t)}</b></div>`; });
@@ -835,10 +846,45 @@ function lifeView(quiet) {
   show(html, quiet || !!playing);
   requestAnimationFrame(() => requestAnimationFrame(() => app.querySelectorAll(".tr i[data-v]").forEach(e => e.style.width = e.dataset.v + "%")));
   ctrl(!alive ? `<button class="main" onclick="life=null;seen=0;fullLog=false;fullSum=false;prevStat=null;lifeView()">👶 ${T("Новая жизнь", "Yangi hayot")}</button>`
-    : p ? "" : `<button onclick="stopPlay();fullLog=false;lifeCall('step',{years:200})" title="${T("До решения", "Qarorgacha")}">⏩</button>
+    : p ? (s.age >= 18 ? `<button style="flex:1" onclick="finOpen('m')">💼 ${T("Капитал и бизнес", "Kapital va biznes")}</button>` : "")
+    : (s.age >= 18 ? `<button onclick="finOpen('m')" title="${T("Капитал и бизнес", "Kapital va biznes")}">💼</button>` : "") + `<button onclick="stopPlay();fullLog=false;lifeCall('step',{years:200})" title="${T("До решения", "Qarorgacha")}">⏩</button>
     <button class="main" onclick="startPlay()">${playing ? "⏸ " + T("Пауза", "Pauza") : "▶ " + T("Жить", "Yashash")}</button>`);
   if (p) haptic("medium");
   if (!alive) { try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("warning"); } catch (e) {} }
+}
+
+// ---------- 💼 Капитал и бизнес: то же меню, что в чате бота (его собирает сервер) ----------
+let fin = null;
+function finHtml(t) {   // текст из игры: оставляем только жирный и курсив, остальное — как обычный текст
+  const un = s => { const e = document.createElement("textarea"); e.innerHTML = s; return e.value; };
+  return t.split(/(<\/?[bi]>)/).map(x => /^<\/?[bi]>$/.test(x) ? x : esc(un(x))).join("").replace(/\n/g, "<br>");
+}
+async function finCall(action, data) {
+  if (busy) return; busy = true; stopPlay();
+  try {
+    const d = await api(action, data);
+    if ("life" in d) { prevStat = life && life.status; life = d.life; }
+    fin = d.fin ? Object.assign(d.fin, { ok: d.ok !== false, note: d.note }) : null;
+    if (action === "fin_do") haptic(d.ok === false ? "heavy" : "light");
+  } catch (e) { fin = null; show(`<div class="glass err in"><p>${esc(e.message)}</p></div>`); ctrl(""); busy = false; return; }
+  busy = false;
+  if (tab === "life") fin ? finView() : lifeView();
+}
+function finOpen(v) { finCall("fin", { view: v || "m" }); }
+function finClose() { fin = null; backBtn(null); lifeView(); }
+function finView() {
+  let text = fin.text, note = "";
+  if (fin.note && text.startsWith("<i>")) { const k = text.indexOf("</i>\n\n"); note = text.slice(3, k); text = text.slice(k + 6); }
+  const btn = b => b.k === "menu" ? `finOpen('${b.v}')` : b.k === "do" ? `finCall('fin_do',{view:'${b.v}',act:${esc(JSON.stringify(b.a))}})` : "finClose()";
+  const body = fin.rows.map(r => {
+    if (r.every(b => b.k === "menu" && b.v !== "m") && fin.view === "m") return `<div class="fgrid">${r.map(b => `<button onclick="${btn(b)}">${esc(b.t)}</button>`).join("")}</div>`;
+    if (r.some(b => b.k === "go")) return "";   // «назад» и «продолжить» — в нижней панели
+    return r.map(b => `<button class="${b.k === "do" ? "fact" : "more"}" onclick="${btn(b)}">${esc(b.t)}</button>`).join("");
+  }).join("").replace(/<\/div><div class="fgrid">/g, "");
+  const back = fin.view !== "m";
+  show(`<div class="glass fin in">${note ? `<span class="note ${fin.ok ? "" : "no"}">${finHtml(note)}</span>` : ""}${finHtml(text)}${body}</div>`, !!note);
+  backBtn(back ? () => finOpen("m") : finClose);
+  ctrl((back ? `<button onclick="finOpen('m')">⬅️</button>` : "") + `<button class="main" onclick="finClose()">🧬 ${T("К жизни", "Hayotga")}</button>`);
 }
 
 async function pastOpen() {
