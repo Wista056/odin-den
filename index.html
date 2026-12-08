@@ -105,7 +105,7 @@
   .go { display: block; width: 100%; border: 0; border-radius: 20px; padding: 16px; margin-top: 16px; font-size: 17px; font-weight: 900; cursor: pointer;
     color: #2a1a00; background: linear-gradient(135deg, #ffe08a, #ffb347); box-shadow: 0 8px 24px rgba(255,170,60,.4); transition: transform .15s; }
   .go:active { transform: scale(.97); }
-  .go.soft { color: #fff; background: rgba(255,255,255,.18); box-shadow: none; border: 1px solid var(--glass-b); }
+  .go.soft { color: #fff; background: rgba(255,255,255,.18); box-shadow: none; border: 1px solid var(--glass-b); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
   .twist { background: linear-gradient(135deg, rgba(124,92,255,.55), rgba(214,92,255,.45)); }
   .big { font-size: 84px; text-align: center; animation: pop .7s ease both, float 4s 1s ease-in-out infinite; filter: drop-shadow(0 10px 18px rgba(0,0,0,.3)); }
   .intro-name { text-align: center; }
@@ -228,6 +228,73 @@
   .peer2.gone { opacity: .55; }
   .globe { animation: pop .7s ease both, spin 14s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  /* ---------- жизнь: игровые детали ---------- */
+  #app { position: relative; }
+  .sndb { position: absolute; right: 16px; top: 16px; z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--glass-b); background: rgba(10,14,34,.5);
+    font-size: 18px; cursor: pointer; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .wallet { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .hero-head:not(.mini) .wallet { justify-content: center; }
+  .wallet .pill { position: relative; font-size: 14.5px; font-weight: 900; padding: 5px 11px; }
+  .wallet .pill small { font-size: 11px; font-weight: 800; opacity: .75; margin-left: 2px; }
+  .wallet .cash { background: linear-gradient(135deg, rgba(61,220,132,.42), rgba(35,184,102,.3)); border: 1px solid rgba(120,255,180,.35); }
+  .wallet .cap { background: rgba(255,255,255,.14); }
+  .mfly { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); font-style: normal; font-size: 13px; font-weight: 900; white-space: nowrap;
+    padding: 1px 7px; border-radius: 8px; animation: flyup 1.6s ease-out forwards; pointer-events: none; }
+  .mfly.up, .fly.up { background: #23b866; } .mfly.down, .fly.down { background: #f0505a; }
+  @keyframes flyup { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.7); } 15% { opacity: 1; transform: translate(-50%, -6px) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -34px) scale(1); } }
+  .bars > div { position: relative; }
+  .fly { position: absolute; right: 0; left: auto; top: -8px; font-size: 13px; font-weight: 900; padding: 1px 7px; border-radius: 8px; color: #fff; pointer-events: none;
+    animation: flyup2 1.4s ease-out forwards; }
+  @keyframes flyup2 { 0% { opacity: 0; transform: translateY(6px) scale(.7); } 15% { opacity: 1; transform: translateY(-4px) scale(1.15); } 100% { opacity: 0; transform: translateY(-30px); } }
+  .hit.down .tr { animation: shake .45s ease; box-shadow: 0 0 0 2px rgba(240,80,90,.6); }
+  .hit.up .tr { animation: glow 1s ease; }
+  @keyframes shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+  @keyframes glow { 30% { box-shadow: 0 0 12px 2px rgba(61,220,132,.8); } }
+  .stage .st5 span.past { opacity: .85; }
+  .scene { --sh: 255; background: linear-gradient(160deg, hsla(var(--sh),80%,58%,.62), hsla(calc(var(--sh) + 40),75%,45%,.5)); border-color: hsla(var(--sh),90%,80%,.35); }
+  .sc-top { display: flex; align-items: center; gap: 12px; }
+  .sc-ico { width: 72px; height: 72px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 40px; background: rgba(255,255,255,.22);
+    box-shadow: inset 0 -6px 14px rgba(0,0,0,.12), inset 0 4px 10px rgba(255,255,255,.35), 0 8px 20px rgba(0,0,0,.2); animation: pop .6s ease both, float 4s .6s ease-in-out infinite; }
+  .sc-tag { background: rgba(255,255,255,.22); border-radius: 20px; padding: 5px 12px; font-weight: 900; font-size: 13.5px; letter-spacing: .3px; text-transform: uppercase; }
+  .scene .story { margin-top: 14px; }
+  .ev .ki { flex: none; font-style: normal; font-size: 16px; width: 20px; text-align: center; margin-left: -4px; }
+  .ev.fresh { background: rgba(255,255,255,.06); border-radius: 12px; padding: 10px 8px; margin: 2px -8px; }
+  .segs { display: flex; gap: 6px; overflow-x: auto; margin: 16px -16px 0; padding: 2px 16px; scrollbar-width: none; }
+  .segs::-webkit-scrollbar { display: none; }
+  .segs button { flex: none; border: 1px solid var(--glass-b); background: rgba(10,14,34,.5); color: #fff; border-radius: 20px; padding: 9px 14px; font-weight: 800; font-size: 14px;
+    cursor: pointer; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .segs button.on { background: #fff; color: var(--ink); }
+  .money-box { background: rgba(255,255,255,.06); border-radius: 16px; padding: 2px 12px; margin-bottom: 8px; }
+  .money-box .kv.total { border-top: 1px dashed rgba(255,255,255,.25); }
+  .money-box .kv.total span { opacity: .9; } .money-box .kv.total b { color: var(--gold); }
+  .grade { display: flex; align-items: center; gap: 16px; }
+  .grade .gl { width: 86px; height: 86px; flex: none; border-radius: 24px; display: grid; place-items: center; font-size: 54px; font-weight: 900; animation: pop .8s ease both;
+    background: linear-gradient(135deg, #9aa3c7, #5a6080); box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .gS .gl { background: linear-gradient(135deg, #ffe08a, #ff9f43); color: #5a3000; box-shadow: 0 0 30px rgba(255,200,80,.7); }
+  .gA .gl { background: linear-gradient(135deg, #7dffb0, #23b866); color: #063a1e; }
+  .gB .gl { background: linear-gradient(135deg, #8ec5ff, #3b7dff); }
+  .gC .gl { background: linear-gradient(135deg, #d3a6ff, #8a5cff); }
+  .grade .gi small { display: block; font-weight: 900; opacity: .8; font-size: 13px; } .grade .gi b { display: block; font-size: 26px; font-weight: 900; }
+  .grade .gi span { font-weight: 800; font-size: 14px; opacity: .9; }
+  #toasts { position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 40; width: min(420px, calc(100% - 32px)); pointer-events: none; }
+  .toast { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 20px; background: rgba(12,18,44,.92); border: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 12px 34px rgba(0,0,0,.4); animation: drop .45s cubic-bezier(.2,.9,.3,1.3) both; transition: all .4s; }
+  .toast.t-ach { background: linear-gradient(135deg, rgba(255,190,60,.95), rgba(255,120,80,.95)); }
+  .toast.t-stage { background: linear-gradient(135deg, rgba(110,90,255,.95), rgba(60,150,255,.95)); }
+  .toast.out { opacity: 0; transform: translateY(-20px); }
+  .toast .ti { font-size: 32px; } .toast small { display: block; font-weight: 900; font-size: 12px; opacity: .85; text-transform: uppercase; } .toast b { font-size: 17px; font-weight: 900; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-30px) scale(.9); } to { opacity: 1; transform: none; } }
+  .coach { position: fixed; inset: 0; z-index: 60; }
+  .coach .hole { position: absolute; border-radius: 24px; box-shadow: 0 0 0 9999px rgba(5,8,25,.74), 0 0 0 3px var(--gold); transition: all .3s; pointer-events: none; }
+  .coach .bub { position: absolute; left: 0; right: 0; margin: 0 auto; width: min(400px, calc(100% - 32px)); padding: 16px; border-radius: 22px; background: #fff; color: var(--ink);
+    box-shadow: 0 14px 40px rgba(0,0,0,.4); animation: pop .4s ease both; }
+  .coach .bub p { margin: 0 0 12px; font-size: 16px; font-weight: 700; }
+  .coach .bub button { width: 100%; border: 0; border-radius: 16px; padding: 13px; font-weight: 900; font-size: 16px; color: #2a1a00; background: linear-gradient(135deg, #ffe08a, #ffb347); cursor: pointer; }
+  .achs { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+  .ach { text-align: center; padding: 12px 6px; border-radius: 18px; background: rgba(255,255,255,.06); opacity: .5; filter: grayscale(1); }
+  .ach.on { opacity: 1; filter: none; background: linear-gradient(160deg, rgba(255,210,100,.32), rgba(255,140,90,.22)); border: 1px solid rgba(255,210,120,.4); }
+  .ach i { display: block; font-style: normal; font-size: 32px; } .ach b { display: block; font-size: 13px; margin-top: 4px; line-height: 1.2; }
+  .ach small { display: block; font-size: 11px; opacity: .75; margin-top: 3px; line-height: 1.25; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -242,6 +309,7 @@
 <div id="app"></div>
 <div id="ctrl" class="ctrl"></div>
 <nav id="tabs"></nav>
+<div id="toasts"></div>
 <script>
 "use strict";
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -729,8 +797,11 @@ function ctrl(html) { document.getElementById("ctrl").innerHTML = html; }
 function go(k) { haptic("light"); stopTimer(); stopGame(); mara = null; fin = null; if (k !== "life" && playing) { clearTimeout(playing); playing = null; } tab = k; tabsBar(); if (k === "day") menu(); else if (k === "life") lifeOpen(); else pastOpen(); }
 
 async function api(action, data) {
-  const r = await fetch(API + "/api/" + action, { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(Object.assign({ initData: tg ? tg.initData : "" }, data || {})) });
+  let r;
+  try {
+    r = await fetch(API + "/api/" + action, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.assign({ initData: tg ? tg.initData : "" }, data || {})) });
+  } catch (e) { throw new Error(T("Нет связи с игрой. Проверьте интернет и попробуйте ещё раз.", "Oʻyin bilan aloqa yoʻq. Internetni tekshirib, yana urinib koʻring.")); }
   if (r.status === 401) throw new Error(T("Откройте игру из Telegram — через кнопку в боте.", "Oʻyinni Telegramdan — botdagi tugma orqali oching."));
   if (!r.ok) throw new Error(T("Сервер не отвечает. Попробуйте ещё раз.", "Server javob bermayapti. Yana urinib koʻring."));
   const d = await r.json();
@@ -739,10 +810,11 @@ async function api(action, data) {
 }
 async function lifeCall(action, data) {
   if (busy) return; busy = true;
-  try { const d = await api(action, data); prevStat = life && life.status; if ("life" in d) life = d.life; if (tab === "life") lifeView(); }
-  catch (e) { stopPlay(); if (tab === "life") show(`<div class="glass err in"><p>${esc(e.message)}</p></div>`); ctrl(""); }
+  try { const d = await api(action, data); prevStat = life && life.status; if ("life" in d) life = d.life; newResp = true; if (tab === "life") lifeView(); }
+  catch (e) { stopPlay(); if (tab === "life") show(`<div class="glass err in"><p>${esc(e.message)}</p><button class="go soft" onclick="retryLife()">🔄 ${T("Попробовать ещё раз", "Yana urinib koʻrish")}</button></div>`); ctrl(""); }
   finally { busy = false; }
 }
+function retryLife() { haptic("light"); if (life) lifeView(); else lifeOpen(); }
 function lifeOpen() {
   backBtn(null);
   if (!API) { setSky(9); ctrl(""); return show(`<div class="glass in"><h2>🧬 ${T("Одна жизнь", "Bir hayot")}</h2><p>${T("Основная игра открывается из бота: нажмите кнопку «Играть» в Telegram.", "Asosiy oʻyin botdan ochiladi: Telegramdagi «Oʻynash» tugmasini bosing.")}</p>
@@ -779,12 +851,13 @@ async function pickOpt(i) {
 function stopPlay() { if (playing) { clearTimeout(playing); playing = null; if (tab === "life" && life) lifeView(true); } }
 
 const STAGES = [[0, "👶", "Детство", "Bolalik"], [7, "🎒", "Школа", "Maktab"], [18, "🎓", "Юность", "Yoshlik"], [27, "💼", "Зрелость", "Yetuklik"], [60, "👵", "Старость", "Keksalik"]];
+const stageOf = age => STAGES.filter(x => age >= x[0]).length - 1;
 function stageStrip(age) {
   // этапы стоят на шкале равномерно, возраст между ними — пропорционально
-  const cur = STAGES.filter(x => age >= x[0]).length - 1, from = STAGES[cur][0], to = cur < 4 ? STAGES[cur + 1][0] : 90;
+  const cur = stageOf(age), from = STAGES[cur][0], to = cur < 4 ? STAGES[cur + 1][0] : 90;
   const at = i => i * 23 + 4, pos = Math.min(at(cur) + Math.min((age - from) / (to - from), 1) * 23, 100);
   return `<div class="stage"><div class="trk"><i style="width:${pos}%"></i><b style="left:${pos}%"></b></div>
-    <div class="st5">${STAGES.map((x, i) => `<span class="${i === cur ? "on" : ""}" style="left:${at(i)}%">${x[1]}</span>`).join("")}</div>
+    <div class="st5">${STAGES.map((x, i) => `<span class="${i === cur ? "on" : i < cur ? "past" : ""}" style="left:${at(i)}%">${x[1]}</span>`).join("")}</div>
     <div class="stn">${STAGES[cur][L ? 3 : 2]}</div></div>`;
 }
 function lifeMap(cells, age) {
@@ -794,70 +867,261 @@ function lifeMap(cells, age) {
     <span><i style="background:#ffd36b"></i>${T("поворот", "burilish")}</span><span><i style="background:#e0a32a"></i>${T("деньги", "pul")}</span></div>`;
 }
 
+// ---------- звуки (короткие сигналы, можно выключить) и вибрация ----------
+let sndOn = (() => { try { return localStorage.getItem("od_snd") !== "0"; } catch (e) { return true; } })(), actx = null;
+function snd(kind) {
+  if (!sndOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const N = { pick: [[660, .06]], good: [[523, .09], [784, .16]], bad: [[330, .1], [220, .2]], stage: [[523, .08], [659, .08], [784, .18]],
+      ach: [[659, .08], [880, .08], [1175, .22]], end: [[392, .22], [330, .22], [262, .4]] }[kind] || [];
+    let t = actx.currentTime;
+    for (const [f, d] of N) {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = kind === "bad" || kind === "end" ? "triangle" : "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.03); t += d * 0.8;
+    }
+  } catch (e) {}
+}
+function toggleSnd() { sndOn = !sndOn; try { localStorage.setItem("od_snd", sndOn ? "1" : "0"); } catch (e) {} snd("pick"); haptic("light"); lifeView(true); }
+const notify = t => { try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred(t); } catch (e) {} };
+
+// ---------- всплывающие сообщения сверху ----------
+const toastQ = []; let toastOn = false;
+function toast(ico, title, sub, kind) { toastQ.push([ico, title, sub, kind]); if (!toastOn) nextToast(); }
+function nextToast() {
+  const x = toastQ.shift();
+  if (!x) { toastOn = false; return; }
+  toastOn = true;
+  const e = document.createElement("div");
+  e.className = "toast " + (x[3] || "");
+  e.innerHTML = `<span class="ti">${x[0]}</span><div><small>${esc(x[1])}</small><b>${esc(x[2])}</b></div>`;
+  document.getElementById("toasts").appendChild(e);
+  setTimeout(() => e.classList.add("out"), 2400);
+  setTimeout(() => { e.remove(); nextToast(); }, 2800);
+}
+
+// ---------- прогресс игрока в приложении: достижения, число жизней, рекорд, обучение ----------
+let PL = { got: {}, lives: 0, best: 0, ob: 0 };
+function loadKey(k) {
+  return new Promise(ok => {
+    const local = () => { try { ok(JSON.parse(localStorage.getItem(k) || "{}")); } catch (e) { ok({}); } };
+    if (!cloud) return local();
+    cloud.getItem(k, (err, v) => { if (err || !v) return local(); try { ok(JSON.parse(v)); } catch (e) { local(); } });
+  });
+}
+function savePL() {
+  const s = JSON.stringify(PL);
+  try { localStorage.setItem("od_life", s); } catch (e) {}
+  if (cloud) cloud.setItem("od_life", s, () => {});
+}
+const inv = s => s.stocks + s.gold + s.crypto;
+const ACH = [
+  ["job", "💼", "Первая работа", "Birinchi ish", "Устроиться на работу", "Ishga kirish", (s, l) => !!s.job || l.k.job],
+  ["dip", "🎓", "Диплом", "Diplom", "Получить высшее образование", "Oliy maʼlumot olish", (s, l) => l.k.diploma || /высш|oliy/i.test(s.edu || "")],
+  ["wed", "💍", "Свадьба", "Toʻy", "Создать семью", "Oila qurish", (s, l) => !!s.partner || l.k.wedding],
+  ["kid", "👶", "Родитель", "Farzandli", "Стать родителем", "Farzand koʻrish", s => s.children.length >= 1],
+  ["kids3", "👨‍👩‍👧‍👦", "Большая семья", "Katta oila", "Вырастить троих детей", "Uchta farzand oʻstirish", s => s.children.length >= 3],
+  ["biz", "🏢", "Своё дело", "Oʻz biznesi", "Открыть свой бизнес", "Oʻz biznesingizni ochish", s => s.biz.length > 0],
+  ["home", "🏠", "Своё жильё", "Oʻz uyi", "Купить жильё", "Uy sotib olish", s => s.assets.length > 0],
+  ["k10", "💵", "Первые $10 000", "Ilk $10 000", "Капитал $10 000", "$10 000 kapital", s => s.net >= 1e4],
+  ["mil", "💰", "Миллионер", "Millioner", "Капитал $1 000 000", "$1 000 000 kapital", s => s.net >= 1e6],
+  ["inv", "📈", "Инвестор", "Investor", "Вложить деньги", "Pulni sarmoyaga kiritish", s => inv(s) > 0],
+  ["abroad", "✈️", "Новая страна", "Yangi mamlakat", "Переехать в другую страну", "Boshqa mamlakatga koʻchish", s => s.country !== s.born_country],
+  ["dream", "⭐", "Мечта сбылась", "Orzu ushaldi", "Исполнить мечту", "Orzuni roʻyobga chiqarish", (s, l) => l.d.some(d => d.ok)],
+  ["dreams", "🌟", "Все мечты", "Barcha orzular", "Исполнить все мечты", "Barcha orzularni roʻyobga chiqarish", (s, l) => l.d.length >= 3 && l.d.every(d => d.ok)],
+  ["smart", "📚", "Умник", "Bilimdon", "Знания 90+", "Bilim 90+", s => s.know >= 90],
+  ["happy", "😊", "Счастливчик", "Baxtli inson", "Счастье 90+", "Baxt 90+", s => s.happy >= 90],
+  ["rel", "🤝", "Душа компании", "Hammaning doʻsti", "Люди 90+", "Odamlar 90+", s => s.rel >= 90],
+  ["a80", "🎂", "80 лет", "80 yosh", "Дожить до 80", "80 yoshgacha yashash", s => s.age >= 80],
+  ["a100", "💯", "Сто лет", "Yuz yosh", "Дожить до 100", "100 yoshgacha yashash", s => s.age >= 100],
+  ["l3", "🔁", "3 жизни", "3 ta hayot", "Прожить 3 жизни", "3 ta hayot yashash", () => PL.lives >= 3],
+  ["l10", "🏅", "10 жизней", "10 ta hayot", "Прожить 10 жизней", "10 ta hayot yashash", () => PL.lives >= 10],
+];
+function achCheck() {
+  const s = life.status, l = { k: {}, d: life.dreams || [] };
+  life.log.forEach(e => { l.k[e.k] = true; });
+  const fresh = ACH.filter(a => !PL.got[a[0]] && a[6](s, l));
+  if (!fresh.length) return;
+  fresh.forEach(a => { PL.got[a[0]] = Date.now(); });
+  // много сразу — не держим игрока полминуты: две всплывашки и одна общая
+  fresh.slice(0, fresh.length > 3 ? 2 : 3).forEach(a => toast(a[1], T("Новое достижение", "Yangi yutuq"), a[L ? 3 : 2], "t-ach"));
+  if (fresh.length > 3) toast("🏆", T("Новые достижения", "Yangi yutuqlar"), T(`Ещё ${fresh.length - 2} — во вкладке «Прошлые»`, `Yana ${fresh.length - 2} ta — «Oʻtganlar» boʻlimida`), "t-ach");
+  savePL(); snd("ach"); notify("success");
+}
+// оценка прожитой жизни: долгая, счастливая, со сбывшимися мечтами — выше
+function lifeScore(s, dr) {
+  const sc = Math.round(Math.min(s.age, 100) * 1.2 + s.happy * .4 + s.know * .3 + s.rel * .3 + dr.filter(d => d.ok).length * 20 +
+    Math.min(s.children.length, 4) * 5 + Math.min(s.biz.length, 2) * 8 + (s.net >= 1e6 ? 30 : s.net >= 1e5 ? 15 : s.net > 0 ? 5 : 0));
+  return { sc, g: sc >= 260 ? "S" : sc >= 210 ? "A" : sc >= 165 ? "B" : sc >= 120 ? "C" : "D" };
+}
+let endRec = null;   // имя жизни, которая только что поставила рекорд
+function shareLife() {
+  const s = life.status, r = lifeScore(s, life.dreams || []), url = "https://t.me/zhizn_s_nulya_bot";
+  const text = T(`Моя жизнь в «Одной жизни»: ${s.flag} ${s.name}, ${ageWord(s.age)}. Оценка ${r.g} — ${r.sc} очков. А какая жизнь выпадет тебе?`,
+    `«Bir hayot»dagi hayotim: ${s.flag} ${s.name}, ${ageWord(s.age)}. Baho ${r.g} — ${r.sc} ball. Senga qanday hayot tushadi?`);
+  const link = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+  haptic("light");
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link, "_blank");
+}
+
+// ---------- обучение: 4 подсказки при первой жизни ----------
+const COACH = [
+  [".hero-head", "Это вы. Страна, семья и имя выпали случайно — как в настоящей жизни.", "Bu — siz. Mamlakat, oila va ism tasodifan tanlandi — xuddi haqiqiy hayotdagidek."],
+  [".wallet", "Здесь ваши деньги на руках. Капитал — это всё вместе: деньги, вклад, вложения и имущество минус долги.", "Bu yerda qoʻlingizdagi pul. Kapital — hammasi birga: pul, omonat, sarmoya va mulk, qarzlar ayirilgan holda."],
+  [".bars", "Четыре шкалы вашей жизни. Зелёное — хорошо, красное — опасно. Берегите здоровье!", "Hayotingizning toʻrtta shkalasi. Yashil — yaxshi, qizil — xavfli. Salomatlikni asrang!"],
+  ["#ctrl .main", "Нажмите «Жить» — годы пойдут сами. На важном выборе жизнь остановится и спросит вас.", "«Yashash»ni bosing — yillar oʻzi oʻtadi. Muhim tanlovda hayot toʻxtab, sizdan soʻraydi."],
+];
+function coach(i) {
+  document.querySelectorAll(".coach").forEach(e => e.remove());
+  if (i >= COACH.length || tab !== "life") { PL.ob = 1; savePL(); return; }
+  const t = document.querySelector(COACH[i][0]);
+  if (!t) return coach(i + 1);
+  if (!t.closest("#ctrl")) t.scrollIntoView({ block: "center" });
+  requestAnimationFrame(() => {
+    const r = t.getBoundingClientRect(), pad = 8, low = r.top > innerHeight / 2, w = document.createElement("div");
+    w.className = "coach";
+    w.innerHTML = `<div class="hole" style="left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px"></div>
+      <div class="bub" style="${low ? `bottom:${innerHeight - r.top + pad + 14}px` : `top:${r.bottom + pad + 14}px`}"><p>${T(COACH[i][1], COACH[i][2])}</p>
+      <button onclick="haptic('light');coach(${i + 1})">${i < COACH.length - 1 ? T("Дальше", "Keyingi") + ` · ${i + 1}/${COACH.length}` : T("Понятно, играть!", "Tushunarli, oʻynaymiz!")}</button></div>`;
+    document.body.appendChild(w);
+  });
+}
+
+// ---------- картинка сцены по виду решения ----------
+const SCENES = [
+  [["dis", "health"], "🏥", "Здоровье", "Salomatlik", 355],
+  [["div:"], "💔", "Семья", "Oila", 330],
+  [["meet", "wed", "pair", "dr:", "sit:r_"], "💞", "Любовь и семья", "Muhabbat va oila", 330],
+  [["kid", "fam:", "sit:o_"], "👨‍👩‍👧", "Семья", "Oila", 20],
+  [["sit:c_"], "🧸", "Детство", "Bolalik", 45],
+  [["sit:t_"], "🎧", "Юность", "Yoshlik", 270],
+  [["school", "exam", "major", "early", "basic", "adu:", "retry"], "🎓", "Учёба", "Oʻqish", 220],
+  [["hob", "sit:h_"], "🎨", "Увлечение", "Qiziqish", 290],
+  [["job", "career", "contract", "retire", "gov:", "sit:w_", "sit:a_"], "💼", "Работа", "Ish", 205],
+  [["save", "mkt:", "bzt:", "sit:b_", "sit:l_", "sit:sc_"], "💰", "Деньги", "Pul", 40],
+  [["bc:"], "🎲", "Большой шанс", "Katta imkoniyat", 260],
+  [["sit:tw_"], "🌀", "Поворот судьбы", "Taqdir burilishi", 250],
+  [["sit:fr_"], "🤝", "Друзья", "Doʻstlar", 170],
+  [["sit:rv_"], "🏁", "Соперник", "Raqib", 15],
+  [["sit:dj_", "sit:cr_"], "🚨", "Опасность", "Xavf", 5],
+  [["mov:", "emig", "abroad"], "✈️", "Переезд", "Koʻchish", 195],
+  [["pet:"], "🐾", "Питомец", "Uy hayvoni", 35],
+  [["drm:"], "⭐", "Мечта", "Orzu", 48],
+  [["ny:"], "🎄", "Новый год", "Yangi yil", 150],
+];
+const sceneOf = id => SCENES.find(x => x[0].some(p => (id || "").startsWith(p))) || [null, "✨", "Решение", "Qaror", 255];
+const KI = { good: "✨", bad: "⚡", key: "🌟", wedding: "💍", diploma: "🎓", job: "💼", biz: "🏢", business: "🏢", money: "💰", m: "💰", born: "👶" };
+// одна и та же новость иногда приходит дважды: «…лучший друг.» и сразу «…лучший друг — Мерси.» — оставляем полную
+const dedupe = log => log.filter((e, i) => { const n = log[i + 1]; return !n || n.a !== e.a || !n.t.startsWith(e.t.replace(/[.!]$/, "")); });
+
+let sec = "now", newResp = false;
 function lifeView(quiet) {
   tabsBar();
+  const anim = newResp; newResp = false;
   if (!life) {
     setSky(6);
-    ctrl(`<button class="main" onclick="seen=0;fullLog=false;prevStat=null;lifeCall('born',{mode:'births'})">👶 ${T("Родиться", "Tugʻilish")}</button>`);
+    ctrl(`<button class="main" onclick="seen=0;fullLog=false;prevStat=null;sec='now';snd('stage');lifeCall('born',{mode:'births'})">👶 ${T("Родиться", "Tugʻilish")}</button>`);
     return show(`<div style="height:5vh"></div><div class="big globe">🌍</div>
       <h1 class="center in" style="animation-delay:.1s">${T("Одна жизнь", "Bir hayot")}</h1>
       <p class="center sub in" style="animation-delay:.15s">${T("Каждую секунду на Земле рождаются 4 ребёнка.<br>Один из них — вы.", "Har soniyada Yerda 4 ta bola tugʻiladi.<br>Ulardan biri — siz.")}</p>
       <div class="glass in" style="animation-delay:.2s"><p style="margin:0">${T("Страна, семья и судьба — случайны, как в жизни. Дальше — год за годом, со своими решениями.",
         "Mamlakat, oila va taqdir — hayotdagidek tasodifiy. Keyin — yilma-yil, oʻz qarorlaringiz bilan.")}</p>
-        <button class="more" style="margin-top:14px" onclick="seen=0;fullLog=false;prevStat=null;lifeCall('born',{mode:'pop'})">🌍 ${T("Или родиться среди 8 млрд живущих", "Yoki 8 mlrd tirik odam orasida tugʻilish")}</button></div>`);
+        <button class="more" style="margin-top:14px" onclick="seen=0;fullLog=false;prevStat=null;sec='now';snd('stage');lifeCall('born',{mode:'pop'})">🌍 ${T("Или родиться среди 8 млрд живущих", "Yoki 8 mlrd tirik odam orasida tugʻilish")}</button></div>`);
   }
   const s = life.status, alive = s.alive, p = alive ? life.pending : null, ps = prevStat && prevStat.name === s.name ? prevStat : null;
   setSky(lifeHour(s.age, alive));
+  // смерть только что случилась: считаем жизнь, проверяем рекорд
+  if (anim && ps && ps.alive && !alive) {
+    const r = lifeScore(s, life.dreams || []);
+    PL.lives = (PL.lives || 0) + 1;
+    endRec = r.sc > (PL.best || 0) ? s.name : null;
+    if (endRec) PL.best = r.sc;
+    savePL(); snd("end");
+  }
   const bar = (k, ico, nm) => { const v = s[k], was = ps ? ps[k] : v, d = v - was, col = v >= 60 ? "#3ddc84" : v >= 35 ? "#ffd36b" : "#ff6b6b";
-    return `<div><div class="lb">${ico} ${nm}<b>${d ? `<em class="${d > 0 ? "up" : "down"}">${d > 0 ? "+" : "−"}${Math.abs(d)}</em>` : ""}${v}</b></div>
-      <div class="tr"><i data-v="${v}" style="width:${was}%;background:${col}"></i></div></div>`; };
-  let html = `<div class="hero-head ${p ? "mini" : ""} in"><div class="ava" style="${alive ? avaBg(s.name) : "background:radial-gradient(circle at 30% 25%,#9aa3c7,#4a5070)"}">${alive ? (s.icon || "🙂") : "🕯"}<span class="flagb">${s.flag}</span></div>
-      <div><h1>${esc(s.name)}</h1><div class="age">${alive ? ageWord(s.age) : T("Прожита жизнь · ", "Yashalgan umr · ") + ageWord(s.age)} · ${esc(s.city || s.country)}</div></div></div>`;
-  if (alive && !p) html += stageStrip(s.age);
-  if (p) html += `<div class="glass ask in" style="animation-delay:.1s"><p class="story" style="margin:0 0 4px">${esc(p.text)}</p>` +
-    p.opts.map((o, i) => `<button class="opt in" style="animation-delay:${.2 + i * .07}s" onclick="pickOpt(${i})"><span class="k">${i + 1}</span><span>${esc(o[1])}</span></button>`).join("") + `</div>`;
+    return `<div class="${anim && d ? (d > 0 ? "hit up" : "hit down") : ""}"><div class="lb">${ico} ${nm}<b>${d ? `<em class="${d > 0 ? "up" : "down"}">${d > 0 ? "+" : "−"}${Math.abs(d)}</em>` : ""}${v}</b></div>
+      <div class="tr"><i data-v="${v}" style="width:${anim ? was : v}%;background:${col}"></i></div>${anim && d ? `<span class="fly ${d > 0 ? "up" : "down"}">${d > 0 ? "+" : "−"}${Math.abs(d)}</span>` : ""}</div>`; };
+  // деньги на руках — отдельно от капитала (капитал = всё вместе)
+  const dm = ps && anim ? s.savings - ps.savings : 0;
+  const wallet = alive ? `<div class="wallet"><span class="pill cash">💵 ${money(s.savings)}<small>${T("на руках", "qoʻlda")}</small>${dm ? `<em class="mfly ${dm > 0 ? "up" : "down"}">${dm > 0 ? "+" : "−"}${money(Math.abs(dm))}</em>` : ""}</span>` +
+    (s.age >= 14 && s.net !== s.savings ? `<span class="pill cap">🧮 ${money(s.net)}<small>${T("капитал", "kapital")}</small></span>` : "") + `</div>` : "";
+  let html = `<button class="sndb" onclick="toggleSnd()" aria-label="${T("Звук", "Ovoz")}">${sndOn ? "🔊" : "🔇"}</button>
+    <div class="hero-head ${p ? "mini" : ""} in"><div class="ava" style="${alive ? avaBg(s.name) : "background:radial-gradient(circle at 30% 25%,#9aa3c7,#4a5070)"}">${alive ? (s.icon || "🙂") : "🕯"}<span class="flagb">${s.flag}</span></div>
+      <div><h1>${esc(s.name)}</h1><div class="age">${alive ? ageWord(s.age) : T("Прожита жизнь · ", "Yashalgan umr · ") + ageWord(s.age)} · ${esc(s.city || s.country)}</div>${wallet}</div></div>`;
+  if (alive) html += stageStrip(s.age);
+  if (p) {
+    const sc = sceneOf(p.id);
+    html += `<div class="glass scene in" style="animation-delay:.1s;--sh:${sc[4]}"><div class="sc-top"><div class="sc-ico">${sc[1]}</div><span class="sc-tag">${L ? sc[3] : sc[2]}</span></div>
+      <p class="story">${esc(p.text)}</p>` +
+      p.opts.map((o, i) => `<button class="opt in" style="animation-delay:${.2 + i * .07}s" onclick="snd('pick');pickOpt(${i})"><span class="k">${/\$/.test(o[1]) ? "💰" : i + 1}</span><span>${esc(o[1])}</span></button>`).join("") + `</div>`;
+  }
+  if (!alive) {
+    const r = lifeScore(s, life.dreams || []), rec = endRec === s.name;
+    html += `<div class="glass grade g${r.g} in"><div class="gl">${r.g}</div><div class="gi"><small>${T("Оценка жизни", "Hayot bahosi")}</small>
+      <b>${r.sc} ${T("очков", "ball")}</b><span>${rec ? "🏆 " + T("Новый рекорд!", "Yangi rekord!") : T("Рекорд: ", "Rekord: ") + (PL.best || r.sc)}</span></div></div>
+      <button class="go soft in" style="margin-top:0" onclick="shareLife()">📤 ${T("Поделиться с другом", "Doʻstga ulashish")}</button>`;
+    const rows = life.summary.slice(1).filter(t => !/^[❌✅]/.test(t)).map(t => { const m = /^([^:]{2,40}):\s(.+)$/.exec(t); return m ? `<div class="kv"><span>${esc(m[1])}</span><b>${esc(m[2])}</b></div>` : `<div class="kv"><b style="text-align:left">${esc(t)}</b></div>`; });
+    html += `<div class="glass in"><h2>🕯 ${T("Итог жизни", "Hayot yakuni")}</h2>${(fullSum ? rows : rows.slice(0, 6)).join("")}
+      ${rows.length > 6 ? `<button class="more" onclick="fullSum=!fullSum;lifeView(true)">${fullSum ? T("Свернуть", "Yigʻish") : T("Подробнее", "Batafsil") + ` (${rows.length - 6})`}</button>` : ""}</div>`;
+  }
+  if (alive) html += `<div class="glass in" style="animation-delay:.05s"><div class="bars">${bar("health", "❤️", T("Здоровье", "Salomatlik"))}${bar("happy", "🙂", T("Счастье", "Baxt"))}${bar("know", "📚", T("Знания", "Bilim"))}${bar("rel", "🤝", T("Люди", "Odamlar"))}</div></div>`;
+  // что было: только свежие события; остальное — по кнопке
+  const total = life.log_total, fresh = seen ? Math.max(total - seen, 0) : 0;
+  const all = dedupe(life.log).reverse(), shown = fullLog ? all : all.slice(0, Math.min(Math.max(fresh, 3), 8)), fr = shown.slice(0, fresh);
+  html += `<div class="glass in" style="animation-delay:.08s"><h2>📖 ${T("Что было", "Nima boʻldi")}</h2>` +
+    shown.map((e, i) => `<div class="ev ${e.k} ${i < fresh ? "fresh" : ""}" style="animation-delay:${i * .05}s"><b>${e.a}</b><i class="ki">${KI[e.k] || "•"}</i><span>${esc(e.t)}</span></div>`).join("") +
+    (all.length > shown.length || fullLog ? `<button class="more" onclick="fullLog=!fullLog;lifeView(true)">${fullLog ? T("Свернуть", "Yigʻish") : T("Вся история", "Butun tarix") + ` (${all.length})`}</button>` : "") + `</div>`;
+  // остальное — по вкладкам, чтобы экран не был длинной лентой
+  const parts = [];
   if (alive) {
-    html += `<div class="glass in" style="animation-delay:.05s"><div class="bars">${bar("health", "❤️", T("Здоровье", "Salomatlik"))}${bar("happy", "🙂", T("Счастье", "Baxt"))}${bar("know", "📚", T("Знания", "Bilim"))}${bar("rel", "🤝", T("Люди", "Odamlar"))}</div></div>`;
-    // жизнь сейчас: работа, деньги, семья, увлечение
-    const inv = s.stocks + s.gold + s.crypto, rows = [];
+    const rows = [];
     rows.push(["💼", s.job ? s.job + (s.income ? ` · ${money(s.income)}${T("/год", "/yil")}` : "") : s.edu]);
-    if (s.age >= 14 && s.net > 0) rows.push(["💵", T("Капитал ", "Kapital ") + money(s.net) + (s.deposit ? ` · 🏦 ${money(s.deposit)}` : "") + (inv ? ` · 📈 ${money(inv)}` : "")]);
-    else if (s.age >= 14 && s.net < 0) rows.push(["💳", T("Долг ", "Qarz ") + money(-s.net)]);
+    const mon = [["💵", T("Деньги на руках", "Qoʻldagi pul"), money(s.savings)]];
+    if (s.deposit) mon.push(["🏦", T("Вклад в банке", "Bankdagi omonat"), money(s.deposit)]);
+    if (inv(s)) mon.push(["📈", T("Вложения", "Sarmoya"), money(inv(s))]);
+    if (s.debt) mon.push(["💳", T("Долг", "Qarz"), "−" + money(s.debt)]);
+    if (s.age >= 14) mon.push(["🧮", T("Капитал — всё вместе", "Kapital — hammasi birga"), money(s.net)]);
     if (s.biz.length) rows.push(["🏢", s.biz.join(", ")]);
     if (s.assets.length) rows.push(["🏠", s.assets.join(", ")]);
     if (s.partner) rows.push(["💍", s.partner]);
     if (s.children.length) rows.push(["👶", s.children.join(", ")]);
     if (s.hobby) rows.push(["🎨", s.hobby.replace(/^\S+\s/, "")]);
-    html += `<div class="glass in" style="animation-delay:.08s">${rows.map(([i, t]) => `<div class="row2"><span>${i}</span><b>${esc(t)}</b></div>`).join("")}` +
-      (s.age >= 18 ? `<button class="more" onclick="finOpen('m')">💼 ${T("Капитал и бизнес", "Kapital va biznes")}</button>` : "") + `</div>`;
+    parts.push(["now", "💼", T("Сейчас", "Hozir"), `<div class="money-box">${mon.map(([i, t, v], n) => `<div class="kv ${n === mon.length - 1 && mon.length > 1 ? "total" : ""}"><span>${i} ${t}</span><b>${v}</b></div>`).join("")}</div>` +
+      rows.map(([i, t]) => `<div class="row2"><span>${i}</span><b>${esc(t)}</b></div>`).join("") +
+      (s.age >= 18 ? `<button class="more" onclick="finOpen('m')">💼 ${T("Капитал и бизнес", "Kapital va biznes")}</button>` : "")]);
   }
-  if (!alive) {
-    const rows = life.summary.slice(1).filter(t => !/^[❌✅]/.test(t)).map(t => { const m = /^([^:]{2,40}):\s(.+)$/.exec(t); return m ? `<div class="kv"><span>${esc(m[1])}</span><b>${esc(m[2])}</b></div>` : `<div class="kv"><b style="text-align:left">${esc(t)}</b></div>`; });
-    html += `<div class="glass in"><h2>🕯 ${T("Итог жизни", "Hayot yakuni")}</h2>${(fullSum ? rows : rows.slice(0, 6)).join("")}
-      ${rows.length > 6 ? `<button class="more" onclick="fullSum=!fullSum;lifeView(true)">${fullSum ? T("Свернуть", "Yigʻish") : T("Подробнее", "Batafsil") + ` (${rows.length - 6})`}</button>` : ""}</div>`;
+  if (life.dreams && life.dreams.length) parts.push(["dreams", "⭐", T("Мечты", "Orzular"),
+    life.dreams.map(d => `<div class="row2"><span>${d.ok ? "✅" : alive ? "⏳" : "❌"}</span><b style="${d.ok ? "" : "opacity:.8"}">${esc(d.t)}</b></div>`).join("")]);
+  if (life.map && life.map.length > 1) parts.push(["map", "🗺", T("Карта", "Xarita"), lifeMap(life.map, alive ? s.age : -1)]);
+  if (life.companions && life.companions.length) parts.push(["peers", "👥", T("Ровесники", "Tengdoshlar"),
+    `<p class="sub" style="margin:0 0 8px">${T("Родились в ту же секунду, что и вы", "Siz bilan bir soniyada tugʻilganlar")}</p><div class="rail">` +
+    life.companions.map(o => `<div class="peer2 ${o.alive ? "" : "gone"}"><div class="pf">${o.flag}</div><b>${o.icon || ""} ${esc(o.name)}</b><span class="sub">${esc(o.country)}</span><p>${esc(o.text)}</p></div>`).join("") + `</div>`]);
+  if (parts.length) {
+    if (!parts.some(x => x[0] === sec)) sec = parts[0][0];
+    const cur = parts.find(x => x[0] === sec);
+    html += `<div class="segs in" style="animation-delay:.1s">${parts.map(([k, i, t]) => `<button class="${k === sec ? "on" : ""}" onclick="sec='${k}';haptic('light');lifeView(true)">${i} ${t}</button>`).join("")}</div>
+      <div class="glass in" style="animation-delay:.12s;margin-top:8px">${cur[3]}</div>`;
   }
-  if (life.dreams && life.dreams.length) html += `<div class="glass in" style="animation-delay:.1s"><h2>⭐ ${T("Мечты", "Orzular")}</h2>` +
-    life.dreams.map(d => `<div class="row2"><span>${d.ok ? "✅" : alive ? "⏳" : "❌"}</span><b style="${d.ok ? "" : "opacity:.8"}">${esc(d.t)}</b></div>`).join("") + `</div>`;
-  if (life.map && life.map.length > 1) html += `<div class="glass in" style="animation-delay:.12s"><h2>🗺 ${T("Жизнь по годам", "Yillar boʻyicha hayot")}</h2>${lifeMap(life.map, alive ? s.age : -1)}</div>`;
-  // история: только то, что случилось за последний шаг; остальное — по кнопке
-  const total = life.log_total, fresh = seen ? Math.max(total - seen, 0) : 0;
-  const all = life.log.slice().reverse(), shown = fullLog ? all : all.slice(0, Math.min(Math.max(fresh, 3), 8));
-  const hist = `<div class="glass in" style="animation-delay:.15s"><h2>📖 ${T("Что было", "Nima boʻldi")}</h2>` +
-    shown.map((e, i) => `<div class="ev ${e.k} ${i < fresh ? "fresh" : ""}" style="animation-delay:${i * .05}s"><b>${e.a}</b><span>${esc(e.t)}</span></div>`).join("") +
-    (all.length > shown.length || fullLog ? `<button class="more" onclick="fullLog=!fullLog;lifeView(true)">${fullLog ? T("Свернуть", "Yigʻish") : T("Вся история", "Butun tarix") + ` (${all.length})`}</button>` : "") + `</div>`;
-  // события года — сразу под шкалами, пока жизнь идёт; после смерти — ниже итога
-  html = alive ? html.replace(`<div class="glass in" style="animation-delay:.08s">`, hist + `<div class="glass in" style="animation-delay:.08s">`) : html + hist;
-  if (life.companions && life.companions.length) html += `<h2 class="gname">👥 ${T("Родились в ту же секунду", "Shu soniyada tugʻilganlar")}</h2><div class="rail">` +
-    life.companions.map(o => `<div class="peer2 ${o.alive ? "" : "gone"}"><div class="pf">${o.flag}</div><b>${o.icon || ""} ${esc(o.name)}</b><span class="sub">${esc(o.country)}</span><p>${esc(o.text)}</p></div>`).join("") + `</div>`;
   seen = total;
   show(html, quiet || !!playing);
   requestAnimationFrame(() => requestAnimationFrame(() => app.querySelectorAll(".tr i[data-v]").forEach(e => e.style.width = e.dataset.v + "%")));
-  ctrl(!alive ? `<button class="main" onclick="life=null;seen=0;fullLog=false;fullSum=false;prevStat=null;lifeView()">👶 ${T("Новая жизнь", "Yangi hayot")}</button>`
+  ctrl(!alive ? `<button class="main" onclick="life=null;seen=0;fullLog=false;fullSum=false;prevStat=null;endRec=null;lifeView()">👶 ${T("Новая жизнь", "Yangi hayot")}</button>`
     : p ? (s.age >= 18 ? `<button style="flex:1" onclick="finOpen('m')">💼 ${T("Капитал и бизнес", "Kapital va biznes")}</button>` : "")
     : (s.age >= 18 ? `<button onclick="finOpen('m')" title="${T("Капитал и бизнес", "Kapital va biznes")}">💼</button>` : "") + `<button onclick="stopPlay();fullLog=false;lifeCall('step',{years:200})" title="${T("До решения", "Qarorgacha")}">⏩</button>
     <button class="main" onclick="startPlay()">${playing ? "⏸ " + T("Пауза", "Pauza") : "▶ " + T("Жить", "Yashash")}</button>`);
-  if (p) haptic("medium");
-  if (!alive) { try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("warning"); } catch (e) {} }
+  if (!anim) return;
+  // звук, вибрация и всплывашки — только когда пришёл новый ход, а не при перерисовке
+  const st0 = ps && alive ? stageOf(ps.age) : -1, st1 = stageOf(s.age);
+  if (st0 >= 0 && st1 > st0) { toast(STAGES[st1][1], T("Новый этап жизни", "Hayotning yangi bosqichi"), STAGES[st1][L ? 3 : 2], "t-stage"); snd("stage"); }
+  else if (p) { haptic("medium"); snd("pick"); }
+  else if (fr.some(e => e.k === "bad")) { snd("bad"); notify("error"); }
+  else if (fr.some(e => e.k in { key: 1, wedding: 1, diploma: 1, job: 1, biz: 1, business: 1 })) { snd("good"); notify("success"); }
+  if (!alive) notify("warning");
+  achCheck();
+  if (alive && !p && !playing && !PL.ob && !document.querySelector(".coach")) setTimeout(() => coach(0), 700);
 }
 
 // ---------- 💼 Капитал и бизнес: то же меню, что в чате бота (его собирает сервер) ----------
@@ -870,10 +1134,10 @@ async function finCall(action, data) {
   if (busy) return; busy = true; stopPlay();
   try {
     const d = await api(action, data);
-    if ("life" in d) { prevStat = life && life.status; life = d.life; }
+    if ("life" in d) { prevStat = life && life.status; life = d.life; newResp = true; }
     fin = d.fin ? Object.assign(d.fin, { ok: d.ok !== false, note: d.note }) : null;
     if (action === "fin_do") haptic(d.ok === false ? "heavy" : "light");
-  } catch (e) { fin = null; show(`<div class="glass err in"><p>${esc(e.message)}</p></div>`); ctrl(""); busy = false; return; }
+  } catch (e) { fin = null; show(`<div class="glass err in"><p>${esc(e.message)}</p><button class="go soft" onclick="retryLife()">🔄 ${T("Попробовать ещё раз", "Yana urinib koʻrish")}</button></div>`); ctrl(""); busy = false; return; }
   busy = false;
   if (tab === "life") fin ? finView() : lifeView();
 }
@@ -899,6 +1163,10 @@ async function pastOpen() {
   const vis = visible(), got = vis.reduce((a, h) => a + (ends[h.id] || []).filter(k => ENDS.includes(k)).length, 0);
   let html = `<div class="hero-head in"><div class="big" style="font-size:64px">📜</div><h1>${T("Прошлые жизни", "Oʻtgan hayotlar")}</h1>
     <div class="facts" style="justify-content:center"><span class="pill">🕰 ${got} / ${vis.length * 4}</span><span class="pill">🔓 ${(ends["*"] || []).length} / ${Object.keys(D.secrets).length}</span></div></div>`;
+  const nGot = ACH.filter(a => PL.got[a[0]]).length;
+  html += `<div class="glass in"><h2>🏆 ${T("Достижения", "Yutuqlar")} · ${nGot} / ${ACH.length}</h2>
+    <div class="facts" style="margin:0 0 12px"><span class="pill">🔁 ${T("Прожито жизней", "Yashalgan hayotlar")}: ${PL.lives || 0}</span>${PL.best ? `<span class="pill">🏅 ${T("Рекорд", "Rekord")}: ${PL.best}</span>` : ""}</div>
+    <div class="achs">${ACH.map(a => `<div class="ach ${PL.got[a[0]] ? "on" : ""}"><i>${a[1]}</i><b>${a[L ? 3 : 2]}</b><small>${a[L ? 5 : 4]}</small></div>`).join("")}</div></div>`;
   if (!API) return show(html);
   show(html + `<div class="glass in"><p>⏳ ${T("Загружаю…", "Yuklanmoqda…")}</p></div>`);
   try {
@@ -914,7 +1182,7 @@ async function pastOpen() {
 // ---------- запуск ----------
 if (tg) { tg.ready(); tg.expand(); }
 document.documentElement.lang = L ? "uz" : "ru";
-Promise.all([fetch("data.json").then(r => r.json()), loadEnds()]).then(([d, e]) => { D = d; ends = e; tabsBar(); go(tab); })
+Promise.all([fetch("data.json").then(r => r.json()), loadEnds(), loadKey("od_life")]).then(([d, e, pl]) => { D = d; ends = e; PL = Object.assign(PL, pl); PL.got = PL.got || {}; tabsBar(); go(tab); })
   .catch(() => { app.innerHTML = `<div class="glass"><p>${T("Не удалось загрузить игру. Попробуйте ещё раз.", "Oʻyinni yuklab boʻlmadi. Yana urinib koʻring.")}</p></div>`; });
 </script>
 </body>
