@@ -295,6 +295,42 @@
   .ach.on { opacity: 1; filter: none; background: linear-gradient(160deg, rgba(255,210,100,.32), rgba(255,140,90,.22)); border: 1px solid rgba(255,210,120,.4); }
   .ach i { display: block; font-style: normal; font-size: 32px; } .ach b { display: block; font-size: 13px; margin-top: 4px; line-height: 1.2; }
   .ach small { display: block; font-size: 11px; opacity: .75; margin-top: 3px; line-height: 1.25; font-weight: 700; }
+  /* ---------- таймер, уровень, главы, мечты ---------- */
+  .sc-top .ltn { margin-left: auto; background: rgba(10,14,34,.45); font-size: 15px; }
+  .sc-top .ltn.hot { background: #f0505a; animation: beat .5s ease-in-out infinite alternate; }
+  .scene .tmbar { margin-top: 14px; }
+  .scene .tmbar i { transition: width .2s linear; }
+  .toast.t-late { background: linear-gradient(135deg, rgba(240,80,90,.95), rgba(255,140,80,.95)); }
+  .lvl { display: flex; align-items: center; gap: 14px; }
+  .lvn { width: 54px; height: 54px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 24px; font-weight: 900;
+    background: linear-gradient(135deg, #9aa3c7, #5a6080); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  .lvn.lv1 { background: linear-gradient(135deg, #8ec5ff, #3b7dff); } .lvn.lv2 { background: linear-gradient(135deg, #7dffb0, #23b866); color: #063a1e; }
+  .lvn.lv3 { background: linear-gradient(135deg, #d3a6ff, #8a5cff); } .lvn.lv4 { background: linear-gradient(135deg, #ffb3d1, #ff5e8a); }
+  .lvn.lv5, .lvn.lv6 { background: linear-gradient(135deg, #ffe08a, #ff9f43); color: #5a3000; box-shadow: 0 0 22px rgba(255,200,80,.6); }
+  .lvt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .lvt b { font-size: 17px; font-weight: 900; }
+  .lvt em { font-style: normal; font-size: 12.5px; font-weight: 900; background: #23b866; border-radius: 8px; padding: 2px 8px; animation: pop .6s ease both; }
+  .lvl .tr { height: 8px; border-radius: 8px; background: rgba(255,255,255,.14); overflow: hidden; margin: 6px 0 4px; }
+  .lvl .tr i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, #ffe08a, #ffb347); transition: width .8s; }
+  .lvl small { font-size: 12px; font-weight: 800; opacity: .8; }
+  .hero-head .ava.lv1 { box-shadow: 0 0 0 4px #5b9bff, 0 8px 24px rgba(0,0,0,.25); } .hero-head .ava.lv2 { box-shadow: 0 0 0 4px #3ddc84, 0 8px 24px rgba(0,0,0,.25); }
+  .hero-head .ava.lv3 { box-shadow: 0 0 0 4px #a67cff, 0 8px 24px rgba(0,0,0,.25); } .hero-head .ava.lv4 { box-shadow: 0 0 0 4px #ff6f9a, 0 8px 24px rgba(0,0,0,.25); }
+  .hero-head .ava.lv5, .hero-head .ava.lv6 { box-shadow: 0 0 0 4px #ffc24d, 0 0 26px rgba(255,200,80,.7); }
+  .chap { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; padding: 16px; background: rgba(5,8,25,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .chap-card { width: min(420px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; padding: 22px 20px 18px; border-radius: 28px; text-align: center;
+    background: linear-gradient(160deg, rgba(110,90,255,.96), rgba(40,60,140,.96)); border: 1px solid rgba(255,255,255,.2); box-shadow: 0 20px 60px rgba(0,0,0,.5); animation: pop .5s ease both; }
+  .chap-card > small { font-weight: 900; letter-spacing: 2px; text-transform: uppercase; opacity: .8; }
+  .chap-ico { font-size: 72px; margin: 6px 0 0; animation: pop .7s .1s ease both, float 4s 1s ease-in-out infinite; }
+  .chap-card h1 { margin: 0; } .chap-q { font-style: italic; opacity: .9; margin: 6px 0 16px; }
+  .chap-card h2 { font-size: 14px; opacity: .85; margin-bottom: 10px; }
+  .chap-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+  .chap-grid div { background: rgba(255,255,255,.12); border-radius: 14px; padding: 8px 4px; } .chap-grid span { display: block; font-size: 20px; }
+  .chap-grid b { font-size: 16px; font-weight: 900; } .chap-grid b.up { color: #9dffc6; } .chap-grid b.down { color: #ffb3b3; }
+  .chap-card .kv { text-align: left; }
+  .dstrip { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px 4px; padding: 4px 16px 6px; scrollbar-width: none; cursor: pointer; align-items: center; }
+  .dstrip::-webkit-scrollbar { display: none; }
+  .dstrip b { flex: none; font-size: 13.5px; font-weight: 900; padding: 6px 10px; border-radius: 14px; background: linear-gradient(135deg, rgba(255,210,100,.5), rgba(255,150,80,.4)); }
+  .dstrip span { flex: none; font-size: 13px; font-weight: 800; padding: 6px 10px; border-radius: 14px; background: rgba(10,14,34,.45); border: 1px solid var(--glass-b); }
+  .dstrip span.ok { background: rgba(35,184,102,.45); border-color: rgba(120,255,180,.4); }
 </style>
 </head>
 <body>
@@ -794,7 +830,7 @@ function tabsBar() {
   document.getElementById("tabs").innerHTML = items.map(([k, e, t]) => `<button class="${tab === k ? "on" : ""}" onclick="go('${k}')"><i>${e}</i>${t}</button>`).join("");
 }
 function ctrl(html) { document.getElementById("ctrl").innerHTML = html; }
-function go(k) { haptic("light"); stopTimer(); stopGame(); mara = null; fin = null; if (k !== "life" && playing) { clearTimeout(playing); playing = null; } tab = k; tabsBar(); if (k === "day") menu(); else if (k === "life") lifeOpen(); else pastOpen(); }
+function go(k) { haptic("light"); stopTimer(); ltStop(); document.querySelectorAll(".chap").forEach(e => e.remove()); stopGame(); mara = null; fin = null; if (k !== "life" && playing) { clearTimeout(playing); playing = null; } tab = k; tabsBar(); if (k === "day") menu(); else if (k === "life") lifeOpen(); else pastOpen(); }
 
 async function api(action, data) {
   let r;
@@ -810,7 +846,7 @@ async function api(action, data) {
 }
 async function lifeCall(action, data) {
   if (busy) return; busy = true;
-  try { const d = await api(action, data); prevStat = life && life.status; if ("life" in d) life = d.life; newResp = true; if (tab === "life") lifeView(); }
+  try { const d = await api(action, data); prevStat = life && life.status; prevDr = life && life.dreams; if ("life" in d) life = d.life; newResp = true; if (tab === "life") lifeView(); }
   catch (e) { stopPlay(); if (tab === "life") show(`<div class="glass err in"><p>${esc(e.message)}</p><button class="go soft" onclick="retryLife()">🔄 ${T("Попробовать ещё раз", "Yana urinib koʻrish")}</button></div>`); ctrl(""); }
   finally { busy = false; }
 }
@@ -836,6 +872,7 @@ function startPlay() {
   const tick = async () => {
     if (!playing) return;
     await lifeCall("step", { years: 1 });
+    if (!playing) return;   // пока шёл год, нажали «Пауза» или открылась глава
     if (!life || !life.status.alive || life.pending || tab !== "life") { goOn = !!(life && life.status.alive && life.pending); return stopPlay(); }
     playing = setTimeout(tick, 1100);
   };
@@ -844,6 +881,7 @@ function startPlay() {
 // жизнь шла сама и остановилась на решении: после выбора она продолжится без лишнего нажатия
 let goOn = false;
 async function pickOpt(i) {
+  ltStop();
   const again = goOn; goOn = false;
   await lifeCall("choose", { index: i });
   if (again && tab === "life" && !fin && life && life.status.alive && !life.pending && !playing) startPlay();
@@ -875,7 +913,7 @@ function snd(kind) {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state === "suspended") actx.resume();
     const N = { pick: [[660, .06]], good: [[523, .09], [784, .16]], bad: [[330, .1], [220, .2]], stage: [[523, .08], [659, .08], [784, .18]],
-      ach: [[659, .08], [880, .08], [1175, .22]], end: [[392, .22], [330, .22], [262, .4]] }[kind] || [];
+      ach: [[659, .08], [880, .08], [1175, .22]], tick: [[880, .04]], end: [[392, .22], [330, .22], [262, .4]] }[kind] || [];
     let t = actx.currentTime;
     for (const [f, d] of N) {
       const o = actx.createOscillator(), g = actx.createGain();
@@ -946,6 +984,7 @@ function achCheck() {
   const fresh = ACH.filter(a => !PL.got[a[0]] && a[6](s, l));
   if (!fresh.length) return;
   fresh.forEach(a => { PL.got[a[0]] = Date.now(); });
+  addXp(50 * fresh.length);
   // много сразу — не держим игрока полминуты: две всплывашки и одна общая
   fresh.slice(0, fresh.length > 3 ? 2 : 3).forEach(a => toast(a[1], T("Новое достижение", "Yangi yutuq"), a[L ? 3 : 2], "t-ach"));
   if (fresh.length > 3) toast("🏆", T("Новые достижения", "Yangi yutuqlar"), T(`Ещё ${fresh.length - 2} — во вкладке «Прошлые»`, `Yana ${fresh.length - 2} ta — «Oʻtganlar» boʻlimida`), "t-ach");
@@ -1017,6 +1056,95 @@ const KI = { good: "✨", bad: "⚡", key: "🌟", wedding: "💍", diploma: "�
 // одна и та же новость иногда приходит дважды: «…лучший друг.» и сразу «…лучший друг — Мерси.» — оставляем полную
 const dedupe = log => log.filter((e, i) => { const n = log[i + 1]; return !n || n.a !== e.a || !n.t.startsWith(e.t.replace(/[.!]$/, "")); });
 
+// ---------- таймер на неожиданных решениях: 12 секунд, потом выбирает судьба ----------
+const TIMED = ["dis", "sit:dj_", "sit:cr_", "sit:tw_", "sit:sc_", "sit:fr_", "sit:rv_", "sit:c_", "sit:t_", "pet:", "dr:"];
+const LT_SEC = 12;
+let lt = null;
+const ltKey = l => l.log_total + "|" + l.pending.id + "|" + l.pending.text;
+const isTimed = p => TIMED.some(x => String(p.id || "").startsWith(x));
+function ltStop() { if (lt) { clearInterval(lt.iv); lt = null; } }
+function ltStart(key) {
+  if (lt && lt.key === key) return;
+  ltStop();
+  lt = { key, end: Date.now() + LT_SEC * 1000, iv: setInterval(ltTick, 200), last: 0 };
+}
+function ltTick() {
+  if (!lt) return;
+  // пока открыта глава или подсказка — время стоит
+  if (document.querySelector(".chap, .coach")) { lt.end += 200; return; }
+  const left = Math.max(0, lt.end - Date.now()), s = Math.ceil(left / 1000);
+  const b = document.getElementById("ltbar"), n = document.getElementById("ltn");
+  if (b) b.style.width = (left / (LT_SEC * 1000) * 100) + "%";
+  if (n) { n.textContent = "⏱ " + s; n.classList.toggle("hot", s <= 3); }
+  if (s <= 3 && s > 0 && s !== lt.last) { lt.last = s; snd("tick"); haptic("light"); }
+  if (left > 0) return;
+  const k = lt.key;
+  ltStop();
+  if (tab !== "life" || fin || !life || !life.pending || ltKey(life) !== k) return;
+  toast("⏰", T("Время вышло", "Vaqt tugadi"), T("Судьба выбрала за вас", "Taqdir siz uchun tanladi"), "t-late");
+  notify("warning");
+  pickOpt(Math.floor(Math.random() * life.pending.opts.length));
+}
+
+// ---------- уровень игрока: опыт за каждую жизнь, мечты и достижения ----------
+const LEVELS = [[0, "Новичок", "Yangi boshlovchi"], [200, "Путник", "Yoʻlovchi"], [500, "Знаток жизни", "Hayot bilimdoni"], [900, "Опытный", "Tajribali"],
+  [1400, "Мастер судьбы", "Taqdir ustasi"], [2000, "Мудрец", "Donishmand"], [3000, "Легенда", "Afsona"]];
+const lvlOf = xp => LEVELS.reduce((a, l, j) => xp >= l[0] ? j : a, 0);
+function lvlCard(gain) {
+  const xp = PL.xp || 0, i = lvlOf(xp), nx = LEVELS[i + 1], from = LEVELS[i][0], pct = nx ? (xp - from) / (nx[0] - from) * 100 : 100;
+  return `<div class="lvl"><div class="lvn lv${i}">${i + 1}</div><div style="flex:1;min-width:0"><div class="lvt"><b>${LEVELS[i][L ? 2 : 1]}</b>${gain ? `<em>+${gain} ${T("опыта", "tajriba")}</em>` : ""}</div>
+    <div class="tr"><i style="width:${pct}%"></i></div><small>${nx ? `${xp} / ${nx[0]} · ${T("дальше", "keyingisi")}: ${nx[L ? 2 : 1]}` : T("Высший уровень!", "Eng yuqori daraja!")}</small></div></div>`;
+}
+function addXp(n) {
+  const a = lvlOf(PL.xp || 0);
+  PL.xp = (PL.xp || 0) + n;
+  const b = lvlOf(PL.xp);
+  if (b > a) { toast("🎖", T("Новый уровень", "Yangi daraja"), `${b + 1} · ${LEVELS[b][L ? 2 : 1]}`, "t-ach"); snd("ach"); notify("success"); }
+}
+let endXp = null;   // {name, n} — сколько опыта дала только что законченная жизнь
+
+// ---------- главы жизни: на смене этапа — карточка с итогами прошлого этапа ----------
+const CH = [["", ""], ["Первый звонок, первые друзья и первые оценки.", "Birinchi qoʻngʻiroq, birinchi doʻstlar va birinchi baholar."],
+  ["Пора выбирать: учёба, работа, любовь.", "Tanlash vaqti: oʻqish, ish, muhabbat."],
+  ["Работа, семья, дом — время строить свою жизнь.", "Ish, oila, uy — oʻz hayotingizni qurish vaqti."],
+  ["Время собирать плоды и делиться опытом.", "Mevalarni terish va tajriba ulashish vaqti."]];
+let chap = null;   // снимок жизни в начале главы
+const snap = s => ({ name: s.name, age: s.age, st: { health: s.health, happy: s.happy, know: s.know, rel: s.rel } });
+function chapter(s, st1) {
+  const was = !!playing;
+  if (was) { clearTimeout(playing); playing = null; }
+  const c = chap || snap(s), d = k => s[k] - c.st[k], st0 = Math.max(stageOf(c.age), 0);
+  const evs = life.log.filter(e => e.a >= c.age && e.a < s.age);
+  const good = evs.filter(e => e.k !== "bad" && e.k !== "info" && e.k !== "born").length, bad = evs.filter(e => e.k === "bad").length;
+  const w = document.createElement("div");
+  w.className = "chap";
+  w.innerHTML = `<div class="chap-card"><small>${T("Глава", "Bob")} ${st1 + 1}</small><div class="chap-ico">${STAGES[st1][1]}</div><h1>${STAGES[st1][L ? 3 : 2]}</h1>
+    <p class="chap-q">${T(CH[st1][0], CH[st1][1])}</p>
+    <h2>${T("Итоги главы", "Bob yakunlari")} «${STAGES[st0][L ? 3 : 2]}»</h2>
+    <div class="chap-grid">${[["health", "❤️"], ["happy", "🙂"], ["know", "📚"], ["rel", "🤝"]].map(([k, i]) => `<div><span>${i}</span><b class="${d(k) > 0 ? "up" : d(k) < 0 ? "down" : ""}">${d(k) > 0 ? "+" : d(k) < 0 ? "−" : ""}${Math.abs(d(k))}</b></div>`).join("")}</div>
+    <div class="kv"><span>✨ ${T("Хорошего и важного", "Yaxshi va muhim")}</span><b>${good}</b></div>
+    <div class="kv"><span>⚡ ${T("Трудного", "Qiyin")}</span><b>${bad}</b></div>
+    ${s.age >= 14 ? `<div class="kv"><span>💵 ${T("Деньги на руках", "Qoʻldagi pul")}</span><b>${money(s.savings)}</b></div>` : ""}
+    <button class="go" onclick="chapClose(${was})">${T("Начать главу", "Bobni boshlash")} ${st1 + 1} →</button></div>`;
+  document.body.appendChild(w);
+  chap = snap(s);
+}
+function chapClose(resume) {
+  document.querySelectorAll(".chap").forEach(e => e.remove());
+  haptic("light");
+  if (tab !== "life" || !life || !life.status.alive) return;
+  if (resume && !life.pending && !fin) startPlay(); else lifeView(true);
+}
+
+// ---------- мечты: всегда на виду, сбывшаяся — праздник ----------
+let prevDr = null;
+const cut = (t, n) => t.length > n ? t.slice(0, n - 1).trim() + "…" : t;
+function dreamStrip(dr) {
+  const ok = dr.filter(d => d.ok).length;
+  return `<div class="dstrip in" onclick="sec='dreams';haptic('light');lifeView(true);setTimeout(()=>{const e=document.querySelector('.segs');e&&e.scrollIntoView({block:'center',behavior:'smooth'})},50)">
+    <b>⭐ ${T("Мечты", "Orzular")} ${ok}/${dr.length}</b>${dr.map(d => `<span class="${d.ok ? "ok" : ""}">${d.ok ? "✅" : "⏳"} ${esc(cut(d.t, 26))}</span>`).join("")}</div>`;
+}
+
 let sec = "now", newResp = false;
 function lifeView(quiet) {
   tabsBar();
@@ -1029,7 +1157,7 @@ function lifeView(quiet) {
       <p class="center sub in" style="animation-delay:.15s">${T("Каждую секунду на Земле рождаются 4 ребёнка.<br>Один из них — вы.", "Har soniyada Yerda 4 ta bola tugʻiladi.<br>Ulardan biri — siz.")}</p>
       <div class="glass in" style="animation-delay:.2s"><p style="margin:0">${T("Страна, семья и судьба — случайны, как в жизни. Дальше — год за годом, со своими решениями.",
         "Mamlakat, oila va taqdir — hayotdagidek tasodifiy. Keyin — yilma-yil, oʻz qarorlaringiz bilan.")}</p>
-        <button class="more" style="margin-top:14px" onclick="seen=0;fullLog=false;prevStat=null;sec='now';snd('stage');lifeCall('born',{mode:'pop'})">🌍 ${T("Или родиться среди 8 млрд живущих", "Yoki 8 mlrd tirik odam orasida tugʻilish")}</button></div>`);
+        <button class="more" style="margin-top:14px" onclick="seen=0;fullLog=false;prevStat=null;sec='now';snd('stage');lifeCall('born',{mode:'pop'})">🌍 ${T("Или родиться среди 8 млрд живущих", "Yoki 8 mlrd tirik odam orasida tugʻilish")}</button></div>${PL.lives || PL.xp ? `<div class="glass in" style="animation-delay:.25s">${lvlCard()}</div>` : ""}`);
   }
   const s = life.status, alive = s.alive, p = alive ? life.pending : null, ps = prevStat && prevStat.name === s.name ? prevStat : null;
   setSky(lifeHour(s.age, alive));
@@ -1039,6 +1167,7 @@ function lifeView(quiet) {
     PL.lives = (PL.lives || 0) + 1;
     endRec = r.sc > (PL.best || 0) ? s.name : null;
     if (endRec) PL.best = r.sc;
+    endXp = { name: s.name, n: r.sc }; addXp(r.sc);
     savePL(); snd("end");
   }
   const bar = (k, ico, nm) => { const v = s[k], was = ps ? ps[k] : v, d = v - was, col = v >= 60 ? "#3ddc84" : v >= 35 ? "#ffd36b" : "#ff6b6b";
@@ -1049,20 +1178,25 @@ function lifeView(quiet) {
   const wallet = alive ? `<div class="wallet"><span class="pill cash">💵 ${money(s.savings)}<small>${T("на руках", "qoʻlda")}</small>${dm ? `<em class="mfly ${dm > 0 ? "up" : "down"}">${dm > 0 ? "+" : "−"}${money(Math.abs(dm))}</em>` : ""}</span>` +
     (s.age >= 14 && s.net !== s.savings ? `<span class="pill cap">🧮 ${money(s.net)}<small>${T("капитал", "kapital")}</small></span>` : "") + `</div>` : "";
   let html = `<button class="sndb" onclick="toggleSnd()" aria-label="${T("Звук", "Ovoz")}">${sndOn ? "🔊" : "🔇"}</button>
-    <div class="hero-head ${p ? "mini" : ""} in"><div class="ava" style="${alive ? avaBg(s.name) : "background:radial-gradient(circle at 30% 25%,#9aa3c7,#4a5070)"}">${alive ? (s.icon || "🙂") : "🕯"}<span class="flagb">${s.flag}</span></div>
+    <div class="hero-head ${p ? "mini" : ""} in"><div class="ava lv${lvlOf(PL.xp || 0)}" style="${alive ? avaBg(s.name) : "background:radial-gradient(circle at 30% 25%,#9aa3c7,#4a5070)"}">${alive ? (s.icon || "🙂") : "🕯"}<span class="flagb">${s.flag}</span></div>
       <div><h1>${esc(s.name)}</h1><div class="age">${alive ? ageWord(s.age) : T("Прожита жизнь · ", "Yashalgan umr · ") + ageWord(s.age)} · ${esc(s.city || s.country)}</div>${wallet}</div></div>`;
+  if (!p) ltStop();
   if (alive) html += stageStrip(s.age);
+  if (alive && life.dreams && life.dreams.length) html += dreamStrip(life.dreams);
   if (p) {
     const sc = sceneOf(p.id);
-    html += `<div class="glass scene in" style="animation-delay:.1s;--sh:${sc[4]}"><div class="sc-top"><div class="sc-ico">${sc[1]}</div><span class="sc-tag">${L ? sc[3] : sc[2]}</span></div>
-      <p class="story">${esc(p.text)}</p>` +
+    const tm = isTimed(p);
+    if (tm) ltStart(ltKey(life)); else ltStop();
+    html += `<div class="glass scene ${tm ? "hurry" : ""} in" style="animation-delay:.1s;--sh:${sc[4]}"><div class="sc-top"><div class="sc-ico">${sc[1]}</div><span class="sc-tag">${L ? sc[3] : sc[2]}</span>${tm ? `<span class="pill ltn" id="ltn">⏱ ${LT_SEC}</span>` : ""}</div>
+      ${tm ? `<div class="tmbar"><i id="ltbar"></i></div>` : ""}<p class="story">${esc(p.text)}</p>` +
       p.opts.map((o, i) => `<button class="opt in" style="animation-delay:${.2 + i * .07}s" onclick="snd('pick');pickOpt(${i})"><span class="k">${/\$/.test(o[1]) ? "💰" : i + 1}</span><span>${esc(o[1])}</span></button>`).join("") + `</div>`;
   }
   if (!alive) {
     const r = lifeScore(s, life.dreams || []), rec = endRec === s.name;
     html += `<div class="glass grade g${r.g} in"><div class="gl">${r.g}</div><div class="gi"><small>${T("Оценка жизни", "Hayot bahosi")}</small>
       <b>${r.sc} ${T("очков", "ball")}</b><span>${rec ? "🏆 " + T("Новый рекорд!", "Yangi rekord!") : T("Рекорд: ", "Rekord: ") + (PL.best || r.sc)}</span></div></div>
-      <button class="go soft in" style="margin-top:0" onclick="shareLife()">📤 ${T("Поделиться с другом", "Doʻstga ulashish")}</button>`;
+      <button class="go soft in" style="margin-top:0" onclick="shareLife()">📤 ${T("Поделиться с другом", "Doʻstga ulashish")}</button>
+      <div class="glass in">${lvlCard(endXp && endXp.name === s.name ? endXp.n : 0)}</div>`;
     const rows = life.summary.slice(1).filter(t => !/^[❌✅]/.test(t)).map(t => { const m = /^([^:]{2,40}):\s(.+)$/.exec(t); return m ? `<div class="kv"><span>${esc(m[1])}</span><b>${esc(m[2])}</b></div>` : `<div class="kv"><b style="text-align:left">${esc(t)}</b></div>`; });
     html += `<div class="glass in"><h2>🕯 ${T("Итог жизни", "Hayot yakuni")}</h2>${(fullSum ? rows : rows.slice(0, 6)).join("")}
       ${rows.length > 6 ? `<button class="more" onclick="fullSum=!fullSum;lifeView(true)">${fullSum ? T("Свернуть", "Yigʻish") : T("Подробнее", "Batafsil") + ` (${rows.length - 6})`}</button>` : ""}</div>`;
@@ -1108,14 +1242,18 @@ function lifeView(quiet) {
   seen = total;
   show(html, quiet || !!playing);
   requestAnimationFrame(() => requestAnimationFrame(() => app.querySelectorAll(".tr i[data-v]").forEach(e => e.style.width = e.dataset.v + "%")));
-  ctrl(!alive ? `<button class="main" onclick="life=null;seen=0;fullLog=false;fullSum=false;prevStat=null;endRec=null;lifeView()">👶 ${T("Новая жизнь", "Yangi hayot")}</button>`
+  if (lt) ltTick();
+  ctrl(!alive ? `<button class="main" onclick="life=null;seen=0;fullLog=false;fullSum=false;prevStat=null;endRec=null;chap=null;endXp=null;lifeView()">👶 ${T("Новая жизнь", "Yangi hayot")}</button>`
     : p ? (s.age >= 18 ? `<button style="flex:1" onclick="finOpen('m')">💼 ${T("Капитал и бизнес", "Kapital va biznes")}</button>` : "")
     : (s.age >= 18 ? `<button onclick="finOpen('m')" title="${T("Капитал и бизнес", "Kapital va biznes")}">💼</button>` : "") + `<button onclick="stopPlay();fullLog=false;lifeCall('step',{years:200})" title="${T("До решения", "Qarorgacha")}">⏩</button>
     <button class="main" onclick="startPlay()">${playing ? "⏸ " + T("Пауза", "Pauza") : "▶ " + T("Жить", "Yashash")}</button>`);
   if (!anim) return;
   // звук, вибрация и всплывашки — только когда пришёл новый ход, а не при перерисовке
   const st0 = ps && alive ? stageOf(ps.age) : -1, st1 = stageOf(s.age);
-  if (st0 >= 0 && st1 > st0) { toast(STAGES[st1][1], T("Новый этап жизни", "Hayotning yangi bosqichi"), STAGES[st1][L ? 3 : 2], "t-stage"); snd("stage"); }
+  if (alive && (!chap || chap.name !== s.name)) chap = snap(ps || s);
+  if (prevDr && ps && life.dreams) life.dreams.forEach(d => { const o = prevDr.find(x => x.t === d.t);
+    if (d.ok && o && !o.ok) { toast("⭐", T("Мечта сбылась", "Orzu ushaldi"), d.t, "t-ach"); snd("good"); notify("success"); addXp(100); savePL(); } });
+  if (st0 >= 0 && st1 > st0) { snd("stage"); notify("success"); chapter(s, st1); }
   else if (p) { haptic("medium"); snd("pick"); }
   else if (fr.some(e => e.k === "bad")) { snd("bad"); notify("error"); }
   else if (fr.some(e => e.k in { key: 1, wedding: 1, diploma: 1, job: 1, biz: 1, business: 1 })) { snd("good"); notify("success"); }
@@ -1131,10 +1269,10 @@ function finHtml(t) {   // текст из игры: оставляем толь
   return t.split(/(<\/?[bi]>)/).map(x => /^<\/?[bi]>$/.test(x) ? x : esc(un(x))).join("").replace(/\n/g, "<br>");
 }
 async function finCall(action, data) {
-  if (busy) return; busy = true; stopPlay();
+  if (busy) return; busy = true; stopPlay(); ltStop();
   try {
     const d = await api(action, data);
-    if ("life" in d) { prevStat = life && life.status; life = d.life; newResp = true; }
+    if ("life" in d) { prevStat = life && life.status; prevDr = life && life.dreams; life = d.life; newResp = true; }
     fin = d.fin ? Object.assign(d.fin, { ok: d.ok !== false, note: d.note }) : null;
     if (action === "fin_do") haptic(d.ok === false ? "heavy" : "light");
   } catch (e) { fin = null; show(`<div class="glass err in"><p>${esc(e.message)}</p><button class="go soft" onclick="retryLife()">🔄 ${T("Попробовать ещё раз", "Yana urinib koʻrish")}</button></div>`); ctrl(""); busy = false; return; }
@@ -1165,7 +1303,7 @@ async function pastOpen() {
     <div class="facts" style="justify-content:center"><span class="pill">🕰 ${got} / ${vis.length * 4}</span><span class="pill">🔓 ${(ends["*"] || []).length} / ${Object.keys(D.secrets).length}</span></div></div>`;
   const nGot = ACH.filter(a => PL.got[a[0]]).length;
   html += `<div class="glass in"><h2>🏆 ${T("Достижения", "Yutuqlar")} · ${nGot} / ${ACH.length}</h2>
-    <div class="facts" style="margin:0 0 12px"><span class="pill">🔁 ${T("Прожито жизней", "Yashalgan hayotlar")}: ${PL.lives || 0}</span>${PL.best ? `<span class="pill">🏅 ${T("Рекорд", "Rekord")}: ${PL.best}</span>` : ""}</div>
+    ${lvlCard()}<div class="facts" style="margin:12px 0"><span class="pill">🔁 ${T("Прожито жизней", "Yashalgan hayotlar")}: ${PL.lives || 0}</span>${PL.best ? `<span class="pill">🏅 ${T("Рекорд", "Rekord")}: ${PL.best}</span>` : ""}</div>
     <div class="achs">${ACH.map(a => `<div class="ach ${PL.got[a[0]] ? "on" : ""}"><i>${a[1]}</i><b>${a[L ? 3 : 2]}</b><small>${a[L ? 5 : 4]}</small></div>`).join("")}</div></div>`;
   if (!API) return show(html);
   show(html + `<div class="glass in"><p>⏳ ${T("Загружаю…", "Yuklanmoqda…")}</p></div>`);
