@@ -320,6 +320,11 @@
     background: linear-gradient(160deg, rgba(110,90,255,.96), rgba(40,60,140,.96)); border: 1px solid rgba(255,255,255,.2); box-shadow: 0 20px 60px rgba(0,0,0,.5); animation: pop .5s ease both; }
   .chap-card > small { font-weight: 900; letter-spacing: 2px; text-transform: uppercase; opacity: .8; }
   .chap-ico { font-size: 72px; margin: 6px 0 0; animation: pop .7s .1s ease both, float 4s 1s ease-in-out infinite; }
+  .chap-card.sad { background: linear-gradient(160deg, rgba(48,52,72,.97), rgba(20,22,34,.97)); }
+  .chap-card.joy { background: linear-gradient(160deg, rgba(255,120,170,.95), rgba(150,70,220,.95)); }
+  .chap-card .big-t { font-size: 17px; font-weight: 700; line-height: 1.4; margin: 10px 0 8px; }
+  .chap-card .big-fx { font-size: 14px; opacity: .85; margin-bottom: 16px; }
+  .chap ~ .confetti { z-index: 60; }
   .chap-card h1 { margin: 0; } .chap-q { font-style: italic; opacity: .9; margin: 6px 0 16px; }
   .chap-card h2 { font-size: 14px; opacity: .85; margin-bottom: 10px; }
   .chap-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
@@ -1032,6 +1037,7 @@ function coach(i) {
 // ---------- картинка сцены по виду решения ----------
 const SCENES = [
   [["dis", "health"], "🏥", "Здоровье", "Salomatlik", 355],
+  [["vis:"], "🛂", "Посольство", "Elchixona", 200],
   [["div:"], "💔", "Семья", "Oila", 330],
   [["meet", "wed", "pair", "dr:", "sit:r_"], "💞", "Любовь и семья", "Muhabbat va oila", 330],
   [["kid", "fam:", "sit:o_"], "👨‍👩‍👧", "Семья", "Oila", 20],
@@ -1124,10 +1130,29 @@ function chapter(s, st1) {
     <div class="chap-grid">${[["health", "❤️"], ["happy", "🙂"], ["know", "📚"], ["rel", "🤝"]].map(([k, i]) => `<div><span>${i}</span><b class="${d(k) > 0 ? "up" : d(k) < 0 ? "down" : ""}">${d(k) > 0 ? "+" : d(k) < 0 ? "−" : ""}${Math.abs(d(k))}</b></div>`).join("")}</div>
     <div class="kv"><span>✨ ${T("Хорошего и важного", "Yaxshi va muhim")}</span><b>${good}</b></div>
     <div class="kv"><span>⚡ ${T("Трудного", "Qiyin")}</span><b>${bad}</b></div>
-    ${s.age >= 14 ? `<div class="kv"><span>💵 ${T("Деньги на руках", "Qoʻldagi pul")}</span><b>${money(s.savings)}</b></div>` : ""}
+    ${s.age >= 14 ? `<div class="kv"><span>${s.card ? "💳 " + T("Деньги на карте", "Kartadagi pul") : "💵 " + T("Деньги на руках", "Qoʻldagi pul")}</span><b>${money(s.savings)}</b></div>` : ""}
     <button class="go" onclick="chapClose(${was})">${T("Начать главу", "Bobni boshlash")} ${st1 + 1} →</button></div>`;
   document.body.appendChild(w);
   chap = snap(s);
+}
+// ---------- важное событие (развод, потеря, свадьба…): жизнь встаёт на паузу, чтобы его не пропустить ----------
+const BIG = { divorce: ["💔", "Развод", "Ajrashish", "sad"], death: ["🕯", "Потеря близкого", "Yaqiningizdan ayrilish", "sad"],
+  wedding: ["💍", "Свадьба", "Toʻy", "joy"], bankrupt: ["📉", "Бизнес закрылся", "Biznes yopildi", "sad"],
+  fired: ["🚪", "Вы остались без работы", "Ishsiz qoldingiz", "sad"], pet: ["🐾", "Прощание с питомцем", "Uy hayvoni bilan xayrlashuv", "sad"],
+  birth: ["👶", "Пополнение в семье", "Oilada yangi aʼzo", "joy"] };
+function bigCard(e) {
+  const was = !!playing;
+  if (was) { clearTimeout(playing); playing = null; }
+  const b = BIG[e.b], i = life.log.findIndex(x => x.t === e.t && x.a === e.a);
+  const fx = i >= 0 ? life.log.slice(i + 1, i + 4).find(x => x.k === "fx") : null;
+  const w = document.createElement("div");
+  w.className = "chap";
+  w.innerHTML = `<div class="chap-card ${b[3]}"><small>${ageWord(e.a)}</small><div class="chap-ico">${b[0]}</div><h1>${b[L ? 2 : 1]}</h1>
+    <div class="big-t">${esc(e.t)}</div>${fx ? `<div class="big-fx">${esc(fx.t)}</div>` : ""}
+    <button class="go" onclick="chapClose(${was})">${T("Понятно", "Tushunarli")}</button></div>`;
+  document.body.appendChild(w);
+  if (b[3] === "joy") { snd("good"); confetti(["💖", "✨", "🎉", b[0]]); } else snd("bad");
+  notify(b[3] === "joy" ? "success" : "warning");
 }
 function chapClose(resume) {
   document.querySelectorAll(".chap").forEach(e => e.remove());
@@ -1175,7 +1200,7 @@ function lifeView(quiet) {
       <div class="tr"><i data-v="${v}" style="width:${anim ? was : v}%;background:${col}"></i></div>${anim && d ? `<span class="fly ${d > 0 ? "up" : "down"}">${d > 0 ? "+" : "−"}${Math.abs(d)}</span>` : ""}</div>`; };
   // деньги на руках — отдельно от капитала (капитал = всё вместе)
   const dm = ps && anim ? s.savings - ps.savings : 0;
-  const wallet = alive ? `<div class="wallet"><span class="pill cash">💵 ${money(s.savings)}<small>${T("на руках", "qoʻlda")}</small>${dm ? `<em class="mfly ${dm > 0 ? "up" : "down"}">${dm > 0 ? "+" : "−"}${money(Math.abs(dm))}</em>` : ""}</span>` +
+  const wallet = alive ? `<div class="wallet"><span class="pill cash">${s.card ? "💳" : "💵"} ${money(s.savings)}<small>${s.card ? T("на карте", "kartada") : T("на руках", "qoʻlda")}</small>${dm ? `<em class="mfly ${dm > 0 ? "up" : "down"}">${dm > 0 ? "+" : "−"}${money(Math.abs(dm))}</em>` : ""}</span>` +
     (s.age >= 14 && s.net !== s.savings ? `<span class="pill cap">🧮 ${money(s.net)}<small>${T("капитал", "kapital")}</small></span>` : "") + `</div>` : "";
   let html = `<button class="sndb" onclick="toggleSnd()" aria-label="${T("Звук", "Ovoz")}">${sndOn ? "🔊" : "🔇"}</button>
     <div class="hero-head ${p ? "mini" : ""} in"><div class="ava lv${lvlOf(PL.xp || 0)}" style="${alive ? avaBg(s.name) : "background:radial-gradient(circle at 30% 25%,#9aa3c7,#4a5070)"}">${alive ? (s.icon || "🙂") : "🕯"}<span class="flagb">${s.flag}</span></div>
@@ -1213,9 +1238,12 @@ function lifeView(quiet) {
   if (alive) {
     const rows = [];
     rows.push(["💼", s.job ? s.job + (s.income ? ` · ${money(s.income)}${T("/год", "/yil")}` : "") : s.edu]);
-    const mon = [["💵", T("Деньги на руках", "Qoʻldagi pul"), money(s.savings)]];
+    const mon = [s.card ? ["💳", T("Деньги на карте", "Kartadagi pul"), money(s.savings)] : ["💵", T("Деньги на руках", "Qoʻldagi pul"), money(s.savings)]];
     if (s.deposit) mon.push(["🏦", T("Вклад в банке", "Bankdagi omonat"), money(s.deposit)]);
     if (inv(s)) mon.push(["📈", T("Вложения", "Sarmoya"), money(inv(s))]);
+    // остальное в капитале — стоимость бизнеса и жилья/машин (в деньгах на руках их нет)
+    const other = Math.round(s.net - s.savings - (s.deposit || 0) - inv(s) + (s.debt || 0));
+    if (other > 0) mon.push([s.biz.length ? "🏢" : "🏠", s.biz.length ? T("Бизнес и имущество", "Biznes va mulk") : T("Имущество", "Mulk"), money(other)]);
     if (s.debt) mon.push(["💳", T("Долг", "Qarz"), "−" + money(s.debt)]);
     if (s.age >= 14) mon.push(["🧮", T("Капитал — всё вместе", "Kapital — hammasi birga"), money(s.net)]);
     if (s.biz.length) rows.push(["🏢", s.biz.join(", ")]);
@@ -1244,7 +1272,7 @@ function lifeView(quiet) {
   requestAnimationFrame(() => requestAnimationFrame(() => app.querySelectorAll(".tr i[data-v]").forEach(e => e.style.width = e.dataset.v + "%")));
   if (lt) ltTick();
   ctrl(!alive ? `<button class="main" onclick="life=null;seen=0;fullLog=false;fullSum=false;prevStat=null;endRec=null;chap=null;endXp=null;lifeView()">👶 ${T("Новая жизнь", "Yangi hayot")}</button>`
-    : p ? (s.age >= 18 ? `<button style="flex:1" onclick="finOpen('m')">💼 ${T("Капитал и бизнес", "Kapital va biznes")}</button>` : "")
+    : p ? ""
     : (s.age >= 18 ? `<button onclick="finOpen('m')" title="${T("Капитал и бизнес", "Kapital va biznes")}">💼</button>` : "") + `<button onclick="stopPlay();fullLog=false;lifeCall('step',{years:200})" title="${T("До решения", "Qarorgacha")}">⏩</button>
     <button class="main" onclick="startPlay()">${playing ? "⏸ " + T("Пауза", "Pauza") : "▶ " + T("Жить", "Yashash")}</button>`);
   if (!anim) return;
@@ -1253,7 +1281,9 @@ function lifeView(quiet) {
   if (alive && (!chap || chap.name !== s.name)) chap = snap(ps || s);
   if (prevDr && ps && life.dreams) life.dreams.forEach(d => { const o = prevDr.find(x => x.t === d.t);
     if (d.ok && o && !o.ok) { toast("⭐", T("Мечта сбылась", "Orzu ushaldi"), d.t, "t-ach"); snd("good"); notify("success"); addXp(100); savePL(); } });
+  const big = alive && !p ? fr.filter(e => e.b && BIG[e.b]) : [];
   if (st0 >= 0 && st1 > st0) { snd("stage"); notify("success"); chapter(s, st1); }
+  else if (big.length) bigCard(big[0]);
   else if (p) { haptic("medium"); snd("pick"); }
   else if (fr.some(e => e.k === "bad")) { snd("bad"); notify("error"); }
   else if (fr.some(e => e.k in { key: 1, wedding: 1, diploma: 1, job: 1, biz: 1, business: 1 })) { snd("good"); notify("success"); }
