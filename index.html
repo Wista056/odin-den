@@ -333,6 +333,10 @@
   .chap-card .kv { text-align: left; }
   .dstrip { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px 4px; padding: 4px 16px 6px; scrollbar-width: none; cursor: pointer; align-items: center; }
   .dstrip::-webkit-scrollbar { display: none; }
+  .qstrip { display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; padding: 8px 12px; border-radius: 16px; background: rgba(10,14,34,.45); border: 1px solid var(--glass-b); }
+  .qstrip > span { font-size: 22px; } .qstrip > div { flex: 1; min-width: 0; } .qstrip small { display: block; font-size: 12px; opacity: .8; font-weight: 800; }
+  .qstrip b { font-size: 14px; } .qstrip em { font-style: normal; font-size: 18px; }
+  .qstrip.ok { background: rgba(35,184,102,.35); border-color: rgba(120,255,180,.4); }
   .dstrip b { flex: none; font-size: 13.5px; font-weight: 900; padding: 6px 10px; border-radius: 14px; background: linear-gradient(135deg, rgba(255,210,100,.5), rgba(255,150,80,.4)); }
   .dstrip span { flex: none; font-size: 13px; font-weight: 800; padding: 6px 10px; border-radius: 14px; background: rgba(10,14,34,.45); border: 1px solid var(--glass-b); }
   .dstrip span.ok { background: rgba(35,184,102,.45); border-color: rgba(120,255,180,.4); }
@@ -596,7 +600,7 @@ function start(id, inMara) {
     ${dh || b ? `<p class="center in" style="animation-delay:.2s">${dh ? `<span class="pill fire">🔥 ${T("Герой дня", "Kun qahramoni")}</span> ` : ""}${b ? `<span class="pill">${T("Лучший результат", "Eng yaxshi natija")} <span class="stars">${starRow(b)}</span></span>` : ""}</p>` : ""}
     <div class="glass in" style="animation-delay:.3s"><p class="story" style="margin-top:0">${esc(h.intro[L])}</p>
       <div class="mission"><small>🎯 ${T("Цель дня", "Kun maqsadi")}</small><b>${esc(run.mis.t[L])}</b></div>
-      <p class="sub" style="margin-top:10px">⚡ ${T("На неожиданные события — 15 секунд. Не успеете — жизнь решит за вас.", "Kutilmagan voqealarga — 15 soniya. Ulgurmasangiz — hayot siz uchun hal qiladi.")}<br>🎮 ${T("В течение дня — 2 испытания на ловкость.", "Kun davomida — epchillik uchun 2 ta sinov.")}</p>
+      <p class="sub" style="margin-top:10px">🎮 ${T("В течение дня — 2 испытания на ловкость.", "Kun davomida — epchillik uchun 2 ta sinov.")}</p>
       <button class="go" onclick="scene()">☀️ ${T("Начать день", "Kunni boshlash")}</button></div>`);
 }
 
@@ -660,9 +664,9 @@ function scene() {
     tw = `<div class="glass twist in" style="animation-delay:.1s"><h2>🌀 ${T("Поворот дня", "Kun burilishi")}</h2><p>${esc(t.text[L])}</p><div class="chips">${chips(t.eff, .4)}</div></div>`;
   }
   ctrl("");
-  show(header() + tw + `<div class="glass ask in ${kind === "c" ? "hurry" : ""}" style="animation-delay:${tw ? .35 : .1}s">${sceneHead(nd, kind, kind === "c")}` +
+  show(header() + tw + `<div class="glass ask in" style="animation-delay:${tw ? .35 : .1}s">${sceneHead(nd, kind)}` +
     nd.opts.map((o, i) => `<button class="opt in" style="animation-delay:${(tw ? .5 : .25) + i * .09}s" onclick="choose(${i})"><span class="k">${i + 1}</span><span>${esc(o.lab[L])}</span></button>`).join("") + `</div>` + dayHist());
-  if (kind === "c") startTimer(nd.opts.length); else stopTimer();
+  stopTimer();   // без таймера: думать можно сколько угодно
 }
 
 function choose(i, late) {
@@ -846,6 +850,10 @@ async function api(action, data) {
   if (r.status === 401) throw new Error(T("Откройте игру из Telegram — через кнопку в боте.", "Oʻyinni Telegramdan — botdagi tugma orqali oching."));
   if (!r.ok) throw new Error(T("Сервер не отвечает. Попробуйте ещё раз.", "Server javob bermayapti. Yana urinib koʻring."));
   const d = await r.json();
+  if (d.quest) {   // задание дня: если только что выполнено — праздник
+    if (QUEST && !QUEST.done && d.quest.done) { toast("🎯", T("Задание дня выполнено!", "Kun vazifasi bajarildi!"), T("Серия", "Seriya") + ": " + d.quest.streak, "t-ach"); snd("ach"); notify("success"); }
+    QUEST = d.quest;
+  }
   if (d.lang) { const nl = d.lang === "uz" ? 1 : 0; if (nl !== L) { L = nl; document.documentElement.lang = L ? "uz" : "ru"; tabsBar(); } }
   return d;
 }
@@ -1062,8 +1070,8 @@ const KI = { good: "✨", bad: "⚡", key: "🌟", wedding: "💍", diploma: "�
 // одна и та же новость иногда приходит дважды: «…лучший друг.» и сразу «…лучший друг — Мерси.» — оставляем полную
 const dedupe = log => log.filter((e, i) => { const n = log[i + 1]; return !n || n.a !== e.a || !n.t.startsWith(e.t.replace(/[.!]$/, "")); });
 
-// ---------- таймер на неожиданных решениях: 12 секунд, потом выбирает судьба ----------
-const TIMED = ["dis", "sit:dj_", "sit:cr_", "sit:tw_", "sit:sc_", "sit:fr_", "sit:rv_", "sit:c_", "sit:t_", "pet:", "dr:"];
+// ---------- таймер на решениях выключен (10.12.2026): игрок отвечает без спешки ----------
+const TIMED = [];
 const LT_SEC = 12;
 let lt = null;
 const ltKey = l => l.log_total + "|" + l.pending.id + "|" + l.pending.text;
@@ -1170,6 +1178,14 @@ function dreamStrip(dr) {
     <b>⭐ ${T("Мечты", "Orzular")} ${ok}/${dr.length}</b>${dr.map(d => `<span class="${d.ok ? "ok" : ""}">${d.ok ? "✅" : "⏳"} ${esc(cut(d.t, 26))}</span>`).join("")}</div>`;
 }
 
+// ---------- задание дня: одно на всех, серия дней подряд ----------
+let QUEST = null;
+function questStrip() {
+  if (!QUEST) return "";
+  const q = QUEST;
+  return `<div class="qstrip in ${q.done ? "ok" : ""}"><span>🎯</span><div><small>${T("Задание дня", "Kun vazifasi")}${q.streak ? ` · 🔥 ${T("серия", "seriya")} ${q.streak}` : ""}</small><b>${esc(q.t)}</b></div><em>${q.done ? "✅" : "⏳"}</em></div>`;
+}
+
 let sec = "now", newResp = false;
 function lifeView(quiet) {
   tabsBar();
@@ -1208,6 +1224,7 @@ function lifeView(quiet) {
   if (!p) ltStop();
   if (alive) html += stageStrip(s.age);
   if (alive && life.dreams && life.dreams.length) html += dreamStrip(life.dreams);
+  if (!p) html += questStrip();
   if (p) {
     const sc = sceneOf(p.id);
     const tm = isTimed(p);
